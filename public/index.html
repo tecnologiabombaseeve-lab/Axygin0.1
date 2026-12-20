@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Axygin — Assistente corporativo & IA 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#030304;
+    --surface:#0B0C0F;
+    --card:#111216;
+    --card-2:#15171C;
+    --glass:rgba(17,18,22,.84);
+    --stroke:rgba(255,255,255,.08);
+    --stroke-2:rgba(255,255,255,.16);
+    --amber:#F59E0B;
+    --amber-2:#FBBF24;
+    --text:#F3F4F6;
+    --muted:#8E9299;
+    --green:#22C55E;
+    --green-bg:rgba(34,197,94,.12);
+    --green-border:rgba(34,197,94,.3);
+    --spring:cubic-bezier(.32,.72,0,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#020203;color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+
+  .app-shell{
+    max-width:520px;
+    height:100%;
+    margin:0 auto;
+    background:radial-gradient(circle at 50% 16%, #191b23 0%, #090a0e 42%, #040406 100%);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    border-left:1px solid rgba(255,255,255,.05);
+    border-right:1px solid rgba(255,255,255,.05);
+    overflow:hidden;
+  }
+  @media(min-width:980px){
+    .app-shell{max-width:920px}
+  }
+
+  /* Topbar */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px 10px;position:relative;z-index:20;
+    background:linear-gradient(180deg,rgba(4,4,6,.96),rgba(4,4,6,.55),transparent);
+  }
+  .brand-wrap{display:flex;align-items:center;gap:10px}
+  .logo-box{
+    width:36px;height:36px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(145deg,#17191f,#0b0c10);
+    display:grid;place-items:center;
+    font:800 16px/1 'Inter',sans-serif;
+    letter-spacing:-.04em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .brand-text h1{margin:0;font:700 15px/1.1 'Inter',sans-serif;letter-spacing:-.02em}
+  .brand-text span{display:block;font:400 11px/1.2 'Inter',sans-serif;color:var(--muted);margin-top:2px}
+
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 10px;border-radius:999px;
+    background:var(--green-bg);border:1px solid var(--green-border);
+    color:#86EFAC;font:600 11px/1 'Inter',sans-serif;
+  }
+  .status-pill i{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+  .icon-circle{
+    width:34px;height:34px;border-radius:10px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.03);
+    color:var(--text);display:grid;place-items:center;cursor:pointer;
+    font:600 12px/1 'Inter',sans-serif;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;gap:18px;padding:4px 16px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    position:relative;z-index:20;
+  }
+  .tab-btn{
+    border:0;background:transparent;color:var(--muted);
+    font:500 12px/1 'Inter',sans-serif;padding:8px 0 10px;cursor:pointer;
+    position:relative;
+  }
+  .tab-btn.active{color:var(--text);font-weight:600}
+  .tab-btn.active::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+    background:linear-gradient(90deg,var(--amber),var(--amber-2));border-radius:2px;
+  }
+
+  /* Main scroll */
+  .view-scroll{
+    flex:1;overflow-y:auto;padding:8px 14px 190px;position:relative;z-index:10;
+  }
+  .tab-view{display:none}
+  .tab-view.active{display:block}
+
+  /* Hero 3D Code/Binary Face */
+  .hero-visual{
+    position:relative;border-radius:18px;overflow:hidden;
+    margin-bottom:10px;min-height:215px;
+    background:radial-gradient(circle at 58% 42%, rgba(255,255,255,.09), rgba(10,11,15,.2) 58%, transparent 75%);
+    border:1px solid rgba(255,255,255,.06);
+  }
+  #faceCanvas{width:100%;height:225px;display:block;cursor:grab}
+  #faceCanvas:active{cursor:grabbing}
+  .hero-code{
+    position:absolute;left:12px;top:10px;
+    font:500 9px/1.45 'JetBrains Mono',monospace;color:rgba(255,255,255,.36);
+    pointer-events:none;white-space:pre;
+  }
+  .face-hud{
+    position:absolute;right:12px;top:10px;
+    font:500 9px/1 'JetBrains Mono',monospace;color:rgba(134,239,172,.85);
+    background:rgba(6,10,8,.65);border:1px solid rgba(34,197,94,.25);
+    padding:4px 7px;border-radius:6px;pointer-events:none;
+  }
+
+  /* Greeting */
+  .kicker{font:600 10px/1 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.12em;margin-bottom:6px}
+  .greeting-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .greeting-row h2{margin:0;font:700 19px/1.25 'Inter',sans-serif;letter-spacing:-.02em}
+  .greeting-row p{margin:4px 0 0;font:400 12px/1.4 'Inter',sans-serif;color:var(--muted)}
+  .online-chip{
+    font:600 11px/1 'Inter',sans-serif;color:#86EFAC;
+    background:var(--green-bg);border:1px solid var(--green-border);
+    padding:5px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .online-chip i{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+
+  /* Quick chips */
+  .quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip-btn{
+    border:1px solid var(--stroke);background:rgba(255,255,255,.03);
+    color:var(--text);border-radius:10px;padding:8px 11px;
+    font:500 11px/1 'Inter',sans-serif;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .chip-btn:hover{border-color:var(--amber)}
+
+  /* Engine fused panel */
+  .engine-panel{
+    background:var(--card);border:1px solid var(--stroke);border-radius:18px;
+    padding:14px;margin-bottom:14px;
+  }
+  .engine-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .engine-panel-head h3{margin:0;font:700 14px/1.2 'Inter',sans-serif}
+  .engine-panel-sub{font:400 11px/1.4 'Inter',sans-serif;color:var(--muted);margin-bottom:12px}
+
+  .engine-card{
+    background:var(--card-2);border:1px solid var(--stroke);border-radius:14px;
+    padding:12px;margin-bottom:10px;
+  }
+  .engine-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .engine-name{display:flex;gap:10px;align-items:center}
+  .engine-icon{
+    width:32px;height:32px;border-radius:9px;border:1px solid var(--stroke);
+    display:grid;place-items:center;background:rgba(255,255,255,.03);
+    font:700 13px/1 'Inter',sans-serif;
+  }
+  .engine-name h4{margin:0;font:600 13px/1.2 'Inter',sans-serif}
+  .engine-name p{margin:3px 0 0;font:400 10.5px/1.3 'Inter',sans-serif;color:var(--muted)}
+  .op-badge{
+    font:600 10px/1 'Inter',sans-serif;color:#86EFAC;
+    background:var(--green-bg);border:1px solid var(--green-border);
+    padding:4px 8px;border-radius:999px;white-space:nowrap;
+  }
+
+  .engine-meta-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;
+  }
+  .meta-label{font:600 9px/1 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.08em;margin-bottom:4px}
+  .meta-val{font:600 12px/1.2 'Inter',sans-serif;color:var(--text);display:flex;flex-wrap:wrap;align-items:baseline;gap:5px}
+  .meta-val small{font:400 10px/1 'Inter',sans-serif;color:var(--muted)}
+
+  .fused-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 12px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(245,158,11,.12), rgba(34,197,94,.08));
+    border:1px solid rgba(245,158,11,.25);
+    font:600 11px/1.3 'Inter',sans-serif;color:var(--text);
+  }
+  .fused-bar span{color:var(--muted);font-weight:400;font-size:10.5px}
+
+  /* Chat messages */
+  .date-chip{
+    width:max-content;margin:6px auto 14px;
+    font:500 10px/1 'JetBrains Mono',monospace;color:var(--muted);
+    background:rgba(255,255,255,.04);border:1px solid var(--stroke);
+    padding:5px 10px;border-radius:8px;
+  }
+  .msg-row{display:flex;gap:10px;margin-bottom:14px;align-items:flex-start}
+  .msg-row.user{justify-content:flex-end}
+  .msg-avatar{
+    width:28px;height:28px;border-radius:8px;flex:0 0 28px;
+    border:1px solid var(--stroke);display:grid;place-items:center;
+    font:700 11px/1 'Inter',sans-serif;background:#121318;margin-top:2px;
+  }
+  .msg-bubble{
+    max-width:82%;border-radius:16px;padding:11px 13px;
+    background:rgba(255,255,255,.035);border:1px solid var(--stroke);
+    font:400 13px/1.5 'Inter',sans-serif;color:var(--text);
+    overflow-wrap:anywhere;
+  }
+  .msg-row.user .msg-bubble{
+    background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.24);
+  }
+  .msg-bubble pre{
+    background:#08090C;border:1px solid var(--stroke);border-radius:10px;
+    padding:10px;overflow-x:auto;font:500 11px/1.45 'JetBrains Mono',monospace;
+  }
+  .msg-time{
+    display:flex;align-items:center;justify-content:flex-end;gap:6px;
+    font:500 10px/1 'JetBrains Mono',monospace;color:var(--muted);margin-top:6px;
+  }
+  .msg-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .msg-action-btn{
+    border:1px solid var(--stroke);background:rgba(255,255,255,.03);
+    color:var(--muted);border-radius:8px;padding:5px 8px;
+    font:600 10px/1 'Inter',sans-serif;cursor:pointer;
+  }
+  .msg-action-btn:hover{color:var(--text);border-color:var(--stroke-2)}
+
+  .attachment-preview{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .att-chip{
+    font:500 10px/1 'JetBrains Mono',monospace;color:var(--amber-2);
+    background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.28);
+    padding:5px 8px;border-radius:8px;
+  }
+  .att-img{max-width:180px;border-radius:8px;border:1px solid var(--stroke);display:block}
+
+  /* Bottom composer */
+  .composer-area{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;
+    width:100%;max-width:520px;padding:8px 12px 12px;
+    background:linear-gradient(180deg,transparent,rgba(4,4,6,.97) 26%);
+    z-index:40;
+  }
+  @media(min-width:980px){.composer-area{max-width:920px}}
+
+  .attach-menu{
+    display:none;background:rgba(17,18,22,.97);border:1px solid var(--stroke-2);
+    border-radius:16px;padding:6px;margin-bottom:8px;
+    backdrop-filter:blur(16px);box-shadow:0 16px 40px rgba(0,0,0,.55);
+  }
+  .attach-menu.open{display:block}
+  .attach-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px;border-radius:12px;cursor:pointer;
+  }
+  .attach-item:hover{background:rgba(255,255,255,.04)}
+  .attach-left{display:flex;align-items:center;gap:10px}
+  .attach-ico{
+    width:34px;height:34px;border-radius:9px;border:1px solid var(--stroke);
+    display:grid;place-items:center;background:rgba(255,255,255,.03);
+  }
+  .attach-item b{display:block;font:600 12px/1.2 'Inter',sans-serif}
+  .attach-item span{display:block;font:400 10.5px/1.2 'Inter',sans-serif;color:var(--muted);margin-top:2px}
+
+  .files-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .file-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font:500 10px/1 'JetBrains Mono',monospace;
+    background:rgba(255,255,255,.05);border:1px solid var(--stroke-2);
+    padding:5px 8px;border-radius:999px;
+  }
+  .file-chip button{border:0;background:transparent;color:#F87171;cursor:pointer;font-weight:700}
+
+  .input-bar{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--stroke-2);
+    border-radius:999px;padding:6px 6px 6px 14px;
+  }
+  .input-bar input{
+    flex:1;border:0;outline:0;background:transparent;color:var(--text);
+    font:400 13px/1 'Inter',sans-serif;
+  }
+  .input-bar input::placeholder{color:var(--muted)}
+  .send-circle{
+    width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;
+    background:#F3F4F6;color:#09090B;font-weight:800;font-size:16px;
+    display:grid;place-items:center;
+  }
+  .send-circle:disabled{opacity:.45;cursor:wait}
+
+  .bottom-actions{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+    margin-top:8px;
+  }
+  .bottom-btn{
+    border:0;background:transparent;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    font:500 10px/1 'Inter',sans-serif;padding:6px 2px;border-radius:10px;cursor:pointer;
+  }
+  .bottom-btn:hover,.bottom-btn.active{color:var(--text);background:rgba(255,255,255,.04)}
+  .bottom-btn .bico{font-size:15px;line-height:1}
+
+  /* Overlay jogo 3D */
+  #gameOverlay{position:fixed;inset:0;background:#000;z-index:90;display:none}
+  #gameOverlay.open{display:block}
+  #sandbox{width:100%;height:100%;border:0;background:#000}
+  .overlay-bar{
+    position:fixed;top:12px;left:50%;transform:translateX(-50%);
+    display:flex;gap:8px;z-index:100;background:rgba(12,13,16,.92);
+    border:1px solid var(--stroke-2);border-radius:999px;padding:6px 10px;
+  }
+  .overlay-bar button{
+    border:1px solid var(--stroke-2);background:rgba(255,255,255,.05);
+    color:var(--text);border-radius:999px;padding:6px 11px;
+    font:600 11px/1 'Inter',sans-serif;cursor:pointer;
+  }
+  .overlay-bar button.primary{
+    background:var(--amber);color:#09090B;border:0;font-weight:700;
+  }
+
+  .toast{
+    position:fixed;bottom:130px;left:50%;transform:translateX(-50%);
+    background:#17191F;border:1px solid var(--stroke-2);color:var(--text);
+    padding:8px 14px;border-radius:999px;font:500 11px/1 'Inter',sans-serif;
+    z-index:120;opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo-box">A</div>
+      <div class="brand-text">
+        <h1>Axygin</h1>
+        <span>Assistente corporativo</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="status-pill" id="topStatus"><i></i><span>Operacional</span></div>
+      <button class="icon-circle" id="btnVoiceSpeak" title="Falar com o Axygin (voz + animação labial)">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">Visão geral</button>
+    <button class="tab-btn" data-tab="chat">Conversas</button>
+    <button class="tab-btn" data-tab="automations">Automações</button>
+    <button class="tab-btn" data-tab="reports">Relatórios</button>
+  </nav>
+
+  <main class="view-scroll" id="viewScroll">
+    <!-- VISÃO GERAL -->
+    <section class="tab-view active" id="view-overview">
+      <div class="hero-visual" id="heroVisual">
+        <canvas id="faceCanvas"></canvas>
+        <div class="hero-code">const agent = await
+{
+  model: "axygin-core",
+  brain: "deepseek-v4",
+  executor: "nemotron-3",
+  latency: 0.42s,
+  tokens: 128k
+}
+function think() {
+  // raciocínio + expressão
+  process(task)
+}
+export { executor }
+return result;</div>
+        <div class="face-hud" id="faceHud">3D CODE-FACE // IDLE</div>
+      </div>
+
+      <div class="kicker">AXYGIN ATIVO</div>
+      <div class="greeting-row">
+        <div>
+          <h2>Bom dia, Admin.</h2>
+          <p>Como posso ajudar sua operação hoje?</p>
+        </div>
+        <span class="online-chip"><i></i> Online</span>
+      </div>
+
+      <div class="quick-chips">
+        <button class="chip-btn" data-quick="Novo relatório">📄 Novo relatório</button>
+        <button class="chip-btn" data-quick="Analisar dados">📊 Analisar dados</button>
+        <button class="chip-btn" data-quick="Automatizar tarefa">⚡ Automatizar tarefa</button>
+        <button class="chip-btn" data-quick="Gerar jogo 3D mundo aberto">🎮 Gerar Jogo 3D</button>
+      </div>
+
+      <!-- Configuração de Motores — FUNDIDOS, sem troca -->
+      <div class="engine-panel" id="enginePanel">
+        <div class="engine-panel-head">
+          <h3>Configuração de Motores</h3>
+        </div>
+        <div class="engine-panel-sub">Núcleo fundido: todos os modelos operam juntos por função, sem troca manual.</div>
+        <div id="fusedRolesContainer"></div>
+        <div class="fused-bar">
+          <div>Núcleo Axygin Fundido</div>
+          <span>Cérebro + Executor + Voz + Assets em execução conjunta</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONVERSAS -->
+    <section class="tab-view" id="view-chat">
+      <div class="date-chip" id="dateChip">Hoje, 09:41</div>
+      <div id="chatMessages"></div>
+    </section>
+
+    <!-- AUTOMAÇÕES -->
+    <section class="tab-view" id="view-automations">
+      <div class="engine-panel">
+        <div class="engine-panel-head"><h3>Automações Axygin</h3></div>
+        <div class="engine-panel-sub">Fluxos executados pelo núcleo fundido em uma única chamada.</div>
+        <div class="quick-chips">
+          <button class="chip-btn" data-auto="Auditoria completa de performance 3D e relatório executivo">🔍 Auditoria 3D + PDF</button>
+          <button class="chip-btn" data-auto="Criar roteiro de vídeo corporativo com 4 cenas e narração">🎬 Roteiro de Vídeo</button>
+          <button class="chip-btn" data-auto="Gerar jogo 3D de mundo aberto com carros e física de drift">🎮 Pipeline Jogo 3D</button>
+          <button class="chip-btn" data-auto="Analisar desempenho operacional e gerar resumo executivo">📊 Análise + Resumo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATÓRIOS -->
+    <section class="tab-view" id="view-reports">
+      <div class="engine-panel">
+        <div class="engine-panel-head"><h3>Relatórios gerados</h3></div>
+        <div class="engine-panel-sub">Resumos executivos em PDF prontos para compartilhar.</div>
+        <div id="reportsList" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:400 12px/1.4 Inter,sans-serif;color:var(--muted)">Nenhum PDF gerado ainda. Peça “Gere um resumo executivo em PDF” no chat.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Composer inferior -->
+  <div class="composer-area">
+    <div class="attach-menu" id="attachMenu">
+      <div class="attach-item" id="menuFiles">
+        <div class="attach-left">
+          <div class="attach-ico">📄</div>
+          <div><b>Arquivos</b><span>PDF, DOC, XLS, TXT, JSON, JS</span></div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuImage">
+        <div class="attach-left">
+          <div class="attach-ico">🖼</div>
+          <div><b>Imagem</b><span>JPG, PNG, WEBP</span></div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuVideo">
+        <div class="attach-left">
+          <div class="attach-ico">🎥</div>
+          <div><b>Criar vídeo</b><span>Descreva a cena ou use um roteiro</span></div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuAudio">
+        <div class="attach-left">
+          <div class="attach-ico">🎙</div>
+          <div><b>Áudio</b><span>Grave ou envie um arquivo</span></div>
+        </div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+    </div>
+
+    <div class="files-strip" id="filesStrip"></div>
+
+    <div class="input-bar">
+      <input id="chatInput" placeholder="Mensagem para o Axygin..." />
+      <button class="send-circle" id="btnSend">↑</button>
+    </div>
+
+    <div class="bottom-actions">
+      <button class="bottom-btn" id="btnAnexar"><span class="bico">📎</span>Anexar</button>
+      <button class="bottom-btn" id="btnImg"><span class="bico">🖼</span>Imagem</button>
+      <button class="bottom-btn" id="btnVideo"><span class="bico">🎥</span>Criar vídeo</button>
+      <button class="bottom-btn" id="btnAudio"><span class="bico">🎙</span>Áudio</button>
+      <button class="bottom-btn" id="btnModeGame"><span class="bico">🎮</span>Jogo 3D</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInputAny" multiple hidden />
+<input type="file" id="fileInputImage" accept="image/*" hidden />
+<input type="file" id="fileInputAudio" accept="audio/*" hidden />
+
+<div id="gameOverlay">
+  <div class="overlay-bar">
+    <button id="btnBackChat">← Voltar</button>
+    <button id="btnFullscreen">Tela Cheia</button>
+    <button class="primary" id="btnDownloadGame">Baixar HTML</button>
+  </div>
+  <iframe id="sandbox" title="Axygin Game Sandbox"
+    sandbox="allow-scripts allow-pointer-lock allow-forms"
+    allow="autoplay; fullscreen"></iframe>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { tocarVozAxygin, iniciarSincroniaFalaSimulada } from '/voice.js';
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+let catalog = null;
+let pendingFiles = [];
+let chatHistory = [];
+let voiceEnabled = true;
+let busy = false;
+let currentGameHTML = '';
+let currentMode = 'chat';
+let lastAssistantText = '';
+let mediaRecorder = null;
+let recordedChunks = [];
+let speakingSimTimer = null;
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// =========================================================================
+// ROSTO HUMANOIDE 3D EM CÓDIGO/BINÁRIO COM PROFUNDIDADE, EXPRESSÕES E ÁUDIO
+// =========================================================================
+function init3DCodeFace() {
+  const canvas = $('#faceCanvas');
+  const ctx = canvas.getContext('2d');
+  const hud = $('#faceHud');
+
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = canvas.width = Math.max(320, Math.floor(rect.width * DPR));
+    H = canvas.height = Math.max(200, Math.floor(rect.height * DPR));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // 1. Constrói malha 3D de cabeça humanoide (x, y, z)
+  const vertices = [];
+  const GLYPHS = ['0', '1', '01', '10', '{', '}', '=>', '::', '//', 'fn', 'λ', '#', '128', '64', 'AI'];
+
+  function addVert(x, y, z, region, opts = {}) {
+    vertices.push({
+      x, y, z,
+      baseX: x, baseY: y, baseZ: z,
+      region,
+      glyph: opts.glyph || GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+      size: opts.size || (0.75 + Math.random() * 0.55),
+      bright: opts.bright ?? (0.35 + Math.random() * 0.55),
+      phase: Math.random() * Math.PI * 2,
+      isEye: region === 'eyeL' || region === 'eyeR',
+      isMouth: region === 'mouthTop' || region === 'mouthBot',
+      isJaw: region === 'jaw',
+      isBrow: region === 'browL' || region === 'browR',
+    });
+  }
+
+  // Crânio e face esculpida via parametrização esférica +特征的 faciais
+  const rows = 42;
+  const cols = 38;
+
+  for (let i = 0; i < rows; i++) {
+    const v = (i / (rows - 1)) * Math.PI; // 0 topo -> PI base/queixo
+    for (let j = 0; j < cols; j++) {
+      const u = (j / (cols - 1)) * Math.PI * 2 - Math.PI; // -PI..PI, 0 = frente (+Z)
+
+      // Base elipsoidal do crânio
+      let sx = Math.sin(v) * Math.sin(u);
+      let sy = Math.cos(v);
+      let sz = Math.sin(v) * Math.cos(u);
+
+      // Filtra para manter cabeça + perfil frontal bem definido
+      const frontFactor = Math.cos(u); // 1 na frente, -1 atrás
+
+      // Escala anatômica: crânio mais alto, mandíbula afunilada
+      const jawTaper = sy < -0.1 ? (1 + sy * 0.35) : 1;
+      let x = sx * 0.78 * jawTaper;
+      let y = sy * 1.02;
+      let z = sz * 0.86;
+
+      // Achatamento da parte traseira do crânio
+      if (frontFactor < 0) {
+        z *= 0.72;
+      }
+
+      // Escultura frontal (quando frontFactor > 0)
+      if (frontFactor > 0.15) {
+        // Órbitas oculares (recesso -Z)
+        const eyeY = 0.14;
+        const eyeX = 0.25;
+        const dEyeL = Math.hypot((x + eyeX) * 3.4, (y - eyeY) * 5.2);
+        const dEyeR = Math.hypot((x - eyeX) * 3.4, (y - eyeY) * 5.2);
+        const eyeSocket = Math.exp(-dEyeL * dEyeL) + Math.exp(-dEyeR * dEyeR);
+        z -= eyeSocket * 0.16 * frontFactor;
+
+        // Arcada superciliar (sobrancelhas)
+        const browY = 0.27;
+        const browL = Math.exp(-Math.pow((x + 0.24) * 4.5, 2) - Math.pow((y - browY) * 18, 2));
+        const browR = Math.exp(-Math.pow((x - 0.24) * 4.5, 2) - Math.pow((y - browY) * 18, 2));
+        z += (browL + browR) * 0.09 * frontFactor;
+
+        // Nariz: ponte e ponta (projeção +Z)
+        const noseBridge = Math.exp(-Math.pow(x * 7.5, 2)) *
+          Math.exp(-Math.pow((y - 0.04) * 4.8, 2));
+        const noseTip = Math.exp(-Math.pow(x * 8.5, 2)) *
+          Math.exp(-Math.pow((y + 0.11) * 12, 2));
+        z += (noseBridge * 0.16 + noseTip * 0.26) * frontFactor;
+
+        // Maçãs do rosto
+        const cheekL = Math.exp(-Math.pow((x + 0.35) * 4.2, 2) - Math.pow((y + 0.06) * 6.5, 2));
+        const cheekR = Math.exp(-Math.pow((x - 0.35) * 4.2, 2) - Math.pow((y + 0.06) * 6.5, 2));
+        z += (cheekL + cheekR) * 0.085 * frontFactor;
+
+        // Boca: cavidade central recessada
+        const mouthCavity = Math.exp(-Math.pow(x * 5.2, 2) - Math.pow((y + 0.37) * 15, 2));
+        z -= mouthCavity * 0.07 * frontFactor;
+      }
+
+      // Classificação anatômica por região
+      let region = 'cranium';
+      if (y < -0.58) region = 'neck';
+      else if (frontFactor > 0.35) {
+        const inEyeL = Math.hypot(x + 0.25, y - 0.14) < 0.105;
+        const inEyeR = Math.hypot(x - 0.25, y - 0.14) < 0.105;
+        const inBrowL = Math.abs(x + 0.24) < 0.14 && Math.abs(y - 0.27) < 0.045;
+        const inBrowR = Math.abs(x - 0.24) < 0.14 && Math.abs(y - 0.27) < 0.045;
+        const inMouthTop = Math.abs(x) < 0.2 && y > -0.41 && y < -0.34;
+        const inMouthBot = Math.abs(x) < 0.2 && y <= -0.41 && y > -0.49;
+        const inJaw = y <= -0.49 && y > -0.64;
+
+        if (inEyeL) region = 'eyeL';
+        else if (inEyeR) region = 'eyeR';
+        else if (inBrowL) region = 'browL';
+        else if (inBrowR) region = 'browR';
+        else if (inMouthTop) region = 'mouthTop';
+        else if (inMouthBot) region = 'mouthBot';
+        else if (inJaw) region = 'jaw';
+        else region = 'face';
+      }
+
+      // Não desenhar a nuca fechada excessivamente
+      if (frontFactor < -0.55 && Math.random() < 0.55) continue;
+
+      addVert(x, y, z, region, {
+        glyph: region.startsWith('eye') ? (Math.random() > 0.5 ? '1' : '0') : undefined,
+        bright: region.startsWith('eye') ? 0.95 : region.startsWith('mouth') ? 0.72 : undefined,
+        size: region.startsWith('eye') ? 0.9 : undefined,
+      });
+    }
+  }
+
+  // Reforço de íris/pupilas e lábios com pontos de código binário mais densos
+  for (let k = 0; k < 90; k++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = Math.random() * 0.085;
+    addVert(-0.25 + Math.cos(ang) * r, 0.14 + Math.sin(ang) * r, 0.36, 'eyeL', {
+      glyph: Math.random() > 0.5 ? '1' : '0',
+      bright: 0.85 + Math.random() * 0.15,
+      size: 0.8,
+    });
+    addVert(0.25 + Math.cos(ang) * r, 0.14 + Math.sin(ang) * r, 0.36, 'eyeR', {
+      glyph: Math.random() > 0.5 ? '1' : '0',
+      bright: 0.85 + Math.random() * 0.15,
+      size: 0.8,
+    });
+  }
+
+  // Estado suave de animação / expressões
+  let yaw = 0, pitch = 0;
+  let targetYaw = 0, targetPitch = 0;
+  let mouthOpen = 0;
+  let blinkTimer = 0;
+  let blinkState = 0;
+  let browLift = 0;
+  let speechHeadNod = 0;
+  let thinkingIntensity = 0;
+
+  // Interação: arrastar para girar cabeça em 3D
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = (e.clientX - lastX) / 120;
+    const dy = (e.clientY - lastY) / 120;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    targetYaw += dx;
+    targetPitch = Math.max(-0.45, Math.min(0.45, targetPitch + dy));
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  let t0 = performance.now();
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - t0) / 1000);
+    t0 = now;
+    const time = now * 0.001;
+
+    const voice = window.__AXYGIN_VOICE_STATE__ || { speaking: false, level: 0, bass: 0, mid: 0, treble: 0, spectrum: new Uint8Array(32) };
+    const speaking = Boolean(voice.speaking && voice.level > 0.02);
+    const level = Math.max(0, Math.min(1, voice.level || 0));
+
+    // Alvo de expressão labial sincronizada com áudio
+    const targetMouth = speaking
+      ? Math.min(1, level * 1.15 + voice.mid * 0.25 + Math.abs(Math.sin(time * 22)) * 0.12)
+      : 0;
+
+    mouthOpen += (targetMouth - mouthOpen) * Math.min(1, dt * 16);
+
+    // Sobrancelhas reagem à ênfase / fala
+    const targetBrow = speaking ? (0.25 + level * 0.55 + Math.sin(time * 9) * 0.08) : (thinkingIntensity * 0.3);
+    browLift += (targetBrow - browLift) * Math.min(1, dt * 8);
+
+    // Piscar de olhos periódico
+    blinkTimer -= dt;
+    if (blinkTimer <= 0) {
+      blinkState = 1;
+      blinkTimer = 2.6 + Math.random() * 2.8;
+    }
+    blinkState = Math.max(0, blinkState - dt * 5.5);
+
+    // Balanço da cabeça: idle + fala (nods) + modo pensando
+    if (!dragging) {
+      targetYaw = Math.sin(time * 0.55) * 0.14 + (speaking ? Math.sin(time * 2.1) * 0.04 : 0);
+      targetPitch = Math.sin(time * 0.42) * 0.06 + (speaking ? Math.sin(time * 3.4) * 0.035 : 0);
+    }
+    yaw += (targetYaw - yaw) * Math.min(1, dt * 5);
+    pitch += (targetPitch - pitch) * Math.min(1, dt * 5);
+
+    const roll = Math.sin(time * 0.38) * 0.03 + (speaking ? Math.sin(time * 1.8) * 0.025 : 0);
+    speechHeadNod = speaking ? mouthOpen * 0.045 : 0;
+
+    // Matrizes de rotação 3D
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    const cosR = Math.cos(roll), sinR = Math.sin(roll);
+
+    const cx = W * 0.57;
+    const cy = H * 0.50 + speechHeadNod * H;
+    const scale = Math.min(W, H) * 0.36;
+    const camDist = 3.4;
+    const fov = 2.9;
+
+    const projected = [];
+
+    for (const v of vertices) {
+      let x = v.baseX;
+      let y = v.baseY;
+      let z = v.baseZ;
+
+      // Respiração sutil em Z
+      const breath = Math.sin(time * 1.5 + v.phase * 0.4) * 0.015;
+      z += breath;
+
+      // Animação de expressão por região
+      if (v.isMouth) {
+        if (v.region === 'mouthBot') {
+          y -= mouthOpen * 0.17;
+          z += mouthOpen * 0.03;
+        } else {
+          y += mouthOpen * 0.035;
+        }
+      } else if (v.isJaw) {
+        y -= mouthOpen * 0.085;
+      } else if (v.isBrow) {
+        y += browLift * 0.055;
+      } else if (v.isEye) {
+        // Piscar: comprime em Y
+        const blinkSquash = 1 - blinkState * 0.75;
+        const eyeCenterY = 0.14;
+        y = eyeCenterY + (y - eyeCenterY) * blinkSquash;
+      }
+
+      // Rotação Y (yaw)
+      let x1 = x * cosY - z * sinY;
+      let z1 = x * sinY + z * cosY;
+
+      // Rotação X (pitch)
+      let y1 = y * cosP - z1 * sinP;
+      let z2 = y * sinP + z1 * cosP;
+
+      // Rotação Z (roll)
+      let x2 = x1 * cosR - y1 * sinR;
+      let y2 = x1 * sinR + y1 * cosR;
+
+      // Projeção em perspectiva
+      const depth = camDist + z2;
+      if (depth <= 0.2) continue;
+      const persp = fov / depth;
+
+      const sx = cx + x2 * scale * persp;
+      const sy = cy + y2 * scale * persp;
+
+      projected.push({
+        sx, sy,
+        z: z2,
+        persp,
+        region: v.region,
+        glyph: v.glyph,
+        size: v.size,
+        bright: v.bright,
+        phase: v.phase,
+        isEye: v.isEye,
+        isMouth: v.isMouth,
+      });
+    }
+
+    // Ordena back-to-front para profundidade real
+    projected.sort((a, b) => a.z - b.z);
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Linhas de grade sutis de código no fundo
+    ctx.font = `${Math.max(8, 8.5 * DPR)}px "JetBrains Mono", monospace`;
+    ctx.fillStyle = 'rgba(255,255,255,0.055)';
+    const codeLines = [
+      '0x3F21 10110010 01101001 11000011',
+      'const thought = neural.project("face")',
+      '0x7A4C 00110101 11100010 01010111',
+      'export default async function() { }'
+    ];
+    for (let i = 0; i < codeLines.length; i++) {
+      ctx.fillText(codeLines[i], 12 * DPR, (24 + i * 12) * DPR);
+    }
+
+    // Desenha glifos binários/código projetados em 3D
+    for (const p of projected) {
+      const depthNorm = Math.max(0, Math.min(1, (p.z + 1.1) / 2.2));
+      const sizePx = Math.max(6.5 * DPR, (7.2 + p.persp * 4.2 + p.size * 2.6) * DPR);
+
+      let alpha = (0.2 + depthNorm * 0.75) * p.bright;
+      let color = `rgba(235,238,245,${alpha})`;
+
+      if (p.isEye) {
+        const blinkFade = 1 - blinkState * 0.85;
+        const speakGlow = speaking ? 0.2 : 0;
+        alpha = Math.min(1, (0.65 + depthNorm * 0.35 + speakGlow) * blinkFade);
+        color = `rgba(255,255,255,${alpha})`;
+      } else if (p.isMouth) {
+        alpha = Math.min(1, (0.45 + mouthOpen * 0.55) * (0.65 + depthNorm * 0.35));
+        color = `rgba(251,191,36,${alpha * 0.95})`;
+      } else if (speaking) {
+        // Pulso de energia durante fala
+        const pulse = 0.5 + 0.5 * Math.sin(time * 12 + p.phase);
+        alpha = Math.min(1, alpha + level * 0.28 * pulse);
+      }
+
+      ctx.font = `${Math.round(sizePx)}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = color;
+
+      // Alterna glifos rapidamente durante fala/thinking
+      let glyph = p.glyph;
+      if ((speaking || thinkingIntensity > 0.4) && Math.random() < 0.18 + level * 0.25) {
+        glyph = Math.random() > 0.5 ? '1' : '0';
+      }
+
+      ctx.fillText(glyph, p.sx, p.sy);
+    }
+
+    // Onda de espectro/áudio na base direita (sincronizada com AnalyserNode)
+    const bars = 36;
+    const baseX = W * 0.62;
+    const baseY = H * 0.87;
+    const barW = (W * 0.28) / bars;
+
+    for (let i = 0; i < bars; i++) {
+      const specVal = (voice.spectrum && voice.spectrum[i]) ? voice.spectrum[i] / 255 : 0;
+      const idleWave = 0.08 + 0.06 * Math.abs(Math.sin(time * 2.2 + i * 0.35));
+      const h = (speaking ? Math.max(0.08, specVal) : idleWave) * 28 * DPR;
+      const alpha = speaking ? 0.55 + specVal * 0.45 : 0.2;
+      ctx.fillStyle = speaking ? `rgba(251,191,36,${alpha})` : `rgba(255,255,255,${alpha})`;
+      ctx.fillRect(baseX + i * barW, baseY - h, Math.max(1.5 * DPR, barW - 1.5 * DPR), h);
+    }
+
+    // Atualiza HUD textual do rosto
+    if (hud) {
+      if (speaking) hud.textContent = `3D CODE-FACE // VOICE SYNC ${Math.round(level * 100)}%`;
+      else if (busy) hud.textContent = `3D CODE-FACE // THINKING`;
+      else hud.textContent = `3D CODE-FACE // IDLE`;
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+
+  // API para o resto da interface mudar expressão (pensando/falando)
+  window.__AXYGIN_FACE_CTRL__ = {
+    setThinking(v) { thinkingIntensity = v ? 1 : 0; },
+    triggerSpeakPulse(ms = 1500) { iniciarSincroniaFalaSimulada(ms); }
+  };
+}
+
+// =========================================================================
+// CARREGAR MOTORES FUNDIDOS (SEM TROCA)
+// =========================================================================
+async function loadEngines() {
+  try {
+    const res = await fetch('/api/engines');
+    catalog = await res.json();
+    renderFusedRoles(catalog);
+    const ok = catalog.configured?.openrouter && catalog.configured?.nvidia;
+    $('#topStatus').innerHTML = `<i></i><span>${ok ? 'Operacional' : 'Parcial'}</span>`;
+  } catch {
+    showToast('Falha ao carregar status do núcleo');
+  }
+}
+
+function renderFusedRoles(cat) {
+  const container = $('#fusedRolesContainer');
+  const roles = cat?.roles || [];
+
+  const icons = ['A', '⚡', '🎙', '🧱'];
+
+  container.innerHTML = roles.map((r, idx) => `
+    <div class="engine-card">
+      <div class="engine-card-top">
+        <div class="engine-name">
+          <div class="engine-icon">${icons[idx] || '•'}</div>
+          <div>
+            <h4>${r.role || 'Módulo'}</h4>
+            <p>${r.label || r.model || ''}</p>
+          </div>
+        </div>
+        <span class="op-badge">● ${r.status ? r.status[0].toUpperCase() + r.status.slice(1) : 'Operacional'}</span>
+      </div>
+
+      <div class="engine-meta-grid">
+        <div>
+          <div class="meta-label">PROVEDOR</div>
+          <div class="meta-val">${r.providerLabel || r.provider || '—'}</div>
+        </div>
+        <div>
+          <div class="meta-label">LATÊNCIA</div>
+          <div class="meta-val">${((r.latencyMs || 420) / 1000).toFixed(2).replace('.', ',')} s <small>média</small></div>
+        </div>
+        <div>
+          <div class="meta-label">CONTEXTO / SYNC</div>
+          <div class="meta-val">${r.context || 'Ativo'}</div>
+        </div>
+        <div>
+          <div class="meta-label">MODO</div>
+          <div class="meta-val">Fundido <small>sem troca</small></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =========================================================================
+// TABS & MENSAGENS
+// =========================================================================
+$$('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    $$('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const target = btn.dataset.tab;
+    $$('.tab-view').forEach(v => v.classList.toggle('active', v.id === `view-${target}`));
+  };
+});
+
+function switchToChatTab() {
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'chat'));
+  $$('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-chat'));
+}
+
+function escapeHTML(str = '') {
+  return str.replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
+function renderMarkdownLite(text = '') {
+  const escaped = escapeHTML(text);
+  const parts = escaped.split(/```/);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) {
+      const nl = part.indexOf('\n');
+      const code = nl >= 0 ? part.slice(nl + 1) : part;
+      return `<pre><code>${code}</code></pre>`;
+    }
+    return part
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }).join('');
+}
+
+function appendMessage({ role, content, files = [], audioUrl = null, time = nowTime(), pdfUrl = null }) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg-row ${role}`;
+
+  if (role === 'assistant') {
+    const av = document.createElement('div');
+    av.className = 'msg-avatar';
+    av.textContent = 'A';
+    wrap.appendChild(av);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+
+  if (files?.length) {
+    const row = document.createElement('div');
+    row.className = 'attachment-preview';
+    files.forEach(f => {
+      if (f.kind === 'image' && f.dataUrl) {
+        const img = document.createElement('img');
+        img.className = 'att-img';
+        img.src = f.dataUrl;
+        row.appendChild(img);
+      } else {
+        const chip = document.createElement('span');
+        chip.className = 'att-chip';
+        chip.textContent = f.name;
+        row.appendChild(chip);
+      }
+    });
+    bubble.appendChild(row);
+  }
+
+  const contentEl = document.createElement('div');
+  contentEl.className = 'msg-content';
+  contentEl.innerHTML = renderMarkdownLite(content || '');
+  bubble.appendChild(contentEl);
+
+  const timeEl = document.createElement('div');
+  timeEl.className = 'msg-time';
+  timeEl.textContent = role === 'user' ? `${time} ✓✓` : time;
+  bubble.appendChild(timeEl);
+
+  if (role === 'assistant') {
+    const actions = document.createElement('div');
+    actions.className = 'msg-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'msg-action-btn';
+    copyBtn.textContent = '⧉';
+    copyBtn.title = 'Copiar';
+    copyBtn.onclick = () => {
+      navigator.clipboard?.writeText(content || '').catch(() => {});
+      showToast('Copiado');
+    };
+    actions.appendChild(copyBtn);
+
+    if (audioUrl) {
+      const playBtn = document.createElement('button');
+      playBtn.className = 'msg-action-btn';
+      playBtn.textContent = '▶ Voz + Rosto';
+      playBtn.onclick = () => tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+      actions.appendChild(playBtn);
+    }
+
+    if (pdfUrl) {
+      const pdfBtn = document.createElement('button');
+      pdfBtn.className = 'msg-action-btn';
+      pdfBtn.textContent = '⬇ PDF';
+      pdfBtn.onclick = () => downloadDataUrl(pdfUrl, 'resumo-executivo-axygin.pdf');
+      actions.appendChild(pdfBtn);
+    }
+
+    const genPdfBtn = document.createElement('button');
+    genPdfBtn.className = 'msg-action-btn';
+    genPdfBtn.textContent = '📄 PDF';
+    genPdfBtn.title = 'Gerar resumo executivo em PDF';
+    genPdfBtn.onclick = () => requestPDFFromText(lastAssistantText || content || '');
+    actions.appendChild(genPdfBtn);
+
+    bubble.appendChild(actions);
+  }
+
+  wrap.appendChild(bubble);
+  $('#chatMessages').appendChild(wrap);
+  $('#viewScroll').scrollTop = $('#viewScroll').scrollHeight;
+  return contentEl;
+}
+
+// =========================================================================
+// ANEXOS, IMAGEM, VÍDEO, ÁUDIO/MIC
+// =========================================================================
+$('#btnAnexar').onclick = () => $('#attachMenu').classList.toggle('open');
+$('#menuFiles').onclick = () => {
+  $('#attachMenu').classList.remove('open');
+  $('#fileInputAny').click();
+};
+$('#btnImg').onclick = () => $('#fileInputImage').click();
+$('#menuImage').onclick = () => {
+  $('#attachMenu').classList.remove('open');
+  $('#fileInputImage').click();
+};
+$('#btnAudio').onclick = () => toggleMicRecording();
+$('#menuAudio').onclick = () => {
+  $('#attachMenu').classList.remove('open');
+  toggleMicRecording();
+};
+
+function addFilesStripRender() {
+  const strip = $('#filesStrip');
+  strip.innerHTML = '';
+  pendingFiles.forEach((f, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'file-chip';
+    chip.textContent = f.name;
+    const rm = document.createElement('button');
+    rm.textContent = '×';
+    rm.onclick = () => {
+      pendingFiles.splice(idx, 1);
+      addFilesStripRender();
+    };
+    chip.appendChild(rm);
+    strip.appendChild(chip);
+  });
+}
+
+$('#fileInputAny').onchange = async (e) => {
+  const files = [...(e.target.files || [])];
+  for (const file of files) {
+    if (pendingFiles.length >= 10) break;
+    const isText = file.type.startsWith('text/') || /\.(txt|md|json|js|mjs|ts|html|css|csv|xml|yml|yaml|py|java|c|cpp|log)$/i.test(file.name);
+    if (isText) {
+      const content = await file.text();
+      pendingFiles.push({ name: file.name, kind: 'text', type: file.type, content: content.slice(0, 24000) });
+    } else {
+      pendingFiles.push({ name: file.name, kind: 'meta', type: file.type, size: file.size });
+    }
+  }
+  e.target.value = '';
+  addFilesStripRender();
+};
+
+$('#fileInputImage').onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const dataUrl = await readAsDataURL(file);
+  pendingFiles.push({ name: file.name, kind: 'image', type: file.type, dataUrl });
+  e.target.value = '';
+  addFilesStripRender();
+  switchToChatTab();
+  showToast('Imagem anexada');
+};
+
+$('#fileInputAudio').onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const dataUrl = await readAsDataURL(file);
+  pendingFiles.push({ name: file.name, kind: 'audio', type: file.type, dataUrl });
+  e.target.value = '';
+  addFilesStripRender();
+  switchToChatTab();
+  showToast('Áudio anexado');
+};
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+async function toggleMicRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    showToast('Gravação finalizada');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (ev) => {
+      if (ev.data.size > 0) recordedChunks.push(ev.data);
+    };
+    mediaRecorder.onstop = async () => {
+      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+      const dataUrl = await readAsDataURL(blob);
+      pendingFiles.push({
+        name: `gravacao-${Date.now()}.webm`,
+        kind: 'audio',
+        type: 'audio/webm',
+        dataUrl,
+      });
+      addFilesStripRender();
+      stream.getTracks().forEach(t => t.stop());
+      switchToChatTab();
+    };
+    mediaRecorder.start();
+    showToast('Gravando áudio... clique em Áudio novamente para parar');
+  } catch {
+    showToast('Permissão de microfone negada');
+  }
+}
+
+$('#btnVideo').onclick = () => {
+  currentMode = 'video';
+  switchToChatTab();
+  $('#chatInput').value = 'Crie um vídeo corporativo em 4 cenas sobre a operação da Axygin, com narração e prompts visuais.';
+  $('#chatInput').focus();
+  showToast('Modo Criar vídeo ativo');
+};
+$('#menuVideo').onclick = () => {
+  $('#attachMenu').classList.remove('open');
+  $('#btnVideo').click();
+};
+
+$('#btnModeGame').onclick = () => {
+  currentMode = 'game';
+  switchToChatTab();
+  $('#chatInput').value = 'Crie um jogo 3D de mundo aberto com carros, física de drift, texturas PBR de asfalto e metal.';
+  $('#chatInput').focus();
+  showToast('Modo Gerar Jogo 3D ativo');
+};
+
+$$('.chip-btn').forEach(btn => {
+  btn.onclick = () => {
+    const text = btn.dataset.quick || btn.dataset.auto || btn.textContent.trim();
+    $('#chatInput').value = text;
+    if (text.toLowerCase().includes('jogo 3d')) {
+      currentMode = 'game';
+    } else {
+      currentMode = 'chat';
+      switchToChatTab();
+    }
+    $('#chatInput').focus();
+  };
+});
+
+// Voz manual no topo (fala + anima rosto 3D)
+$('#btnVoiceSpeak').onclick = () => {
+  const frase = lastAssistantText
+    ? lastAssistantText.slice(0, 260)
+    : 'Axygin operacional. Núcleo fundido com Cérebro e Executor ativos.';
+  // Se houver TTS do backend já gerado na última resposta, toca; caso contrário simula cadência no rosto
+  iniciarSincroniaFalaSimulada(Math.min(3800, Math.max(1600, frase.length * 18)));
+  showToast('Sincronizando fala com o rosto 3D');
+};
+
+// =========================================================================
+// ENVIO: CHAT SSE OU JOGO 3D SSE
+// =========================================================================
+$('#btnSend').onclick = () => handleSend();
+$('#chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    handleSend();
+  }
+});
+
+async function handleSend() {
+  if (busy) return;
+  const text = $('#chatInput').value.trim();
+  if (!text && !pendingFiles.length) return;
+
+  busy = true;
+  $('#btnSend').disabled = true;
+  window.__AXYGIN_FACE_CTRL__?.setThinking(true);
+
+  const filesToSend = [...pendingFiles];
+  pendingFiles = [];
+  addFilesStripRender();
+  $('#chatInput').value = '';
+  switchToChatTab();
+
+  const isGameRequest =
+    currentMode === 'game' ||
+    /(gerar|criar).*jogo\s*3d|jogo\s*3d.*mundo\s*aberto/i.test(text);
+
+  if (isGameRequest) {
+    await sendGameStream(text, filesToSend);
+  } else {
+    await sendChatStream(text, filesToSend);
+  }
+
+  busy = false;
+  $('#btnSend').disabled = false;
+  currentMode = 'chat';
+  window.__AXYGIN_FACE_CTRL__?.setThinking(false);
+}
+
+async function sendChatStream(text, files) {
+  appendMessage({ role: 'user', content: text || '[anexos]', files });
+  chatHistory.push({ role: 'user', content: text || '[anexos]' });
+
+  const replyEl = appendMessage({ role: 'assistant', content: '...' });
+  const bubble = replyEl.closest('.msg-bubble');
+
+  try {
+    const res = await fetch('/api/chat-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: chatHistory,
+        files,
+        voice: voiceEnabled,
+        mode: currentMode,
+      }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullText = '';
+    let audioUrl = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = JSON.parse(line.slice(6));
+
+        if (payload.type === 'delta') {
+          fullText += payload.text;
+          lastAssistantText = fullText;
+          replyEl.innerHTML = renderMarkdownLite(fullText);
+          $('#viewScroll').scrollTop = $('#viewScroll').scrollHeight;
+        }
+
+        if (payload.type === 'done') {
+          fullText = payload.message || fullText;
+          lastAssistantText = fullText;
+          audioUrl = payload.audioUrl || null;
+          replyEl.innerHTML = renderMarkdownLite(fullText);
+        }
+
+        if (payload.type === 'error') throw new Error(payload.message);
+      }
+    }
+
+    chatHistory.push({ role: 'assistant', content: fullText });
+
+    if (audioUrl) {
+      const actions = bubble.querySelector('.msg-actions') || document.createElement('div');
+      actions.className = 'msg-actions';
+      const btn = document.createElement('button');
+      btn.className = 'msg-action-btn';
+      btn.textContent = '▶ Voz + Rosto';
+      btn.onclick = () => tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+      actions.prepend(btn);
+      bubble.appendChild(actions);
+
+      // Toca automaticamente e sincroniza o rosto 3D
+      tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+    } else {
+      // Sem TTS externo: ainda sincroniza o rosto com cadência simulada
+      window.__AXYGIN_FACE_CTRL__?.triggerSpeakPulse(Math.min(3600, Math.max(1400, fullText.length * 12)));
+    }
+
+    if (/pdf|resumo executivo/i.test(text)) {
+      await requestPDFFromText(fullText);
+    }
+  } catch (err) {
+    replyEl.textContent = `Erro: ${err.message}`;
+  }
+}
+
+// =========================================================================
+// PDF REAL
+// =========================================================================
+async function requestPDFFromText(conteudo) {
+  try {
+    const res = await fetch('/api/report-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titulo: 'Resumo Executivo — Axygin',
+        subtitulo: new Date().toLocaleString('pt-BR'),
+        conteudo,
+      }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error('Falha no PDF');
+
+    const pdfUrl = data.pdfDataUrl;
+    addReportToList(pdfUrl, 'Resumo Executivo — Axygin');
+
+    appendMessage({
+      role: 'assistant',
+      content: 'Resumo executivo em PDF gerado com os indicadores, evolução e recomendações. Disponível na aba Relatórios e no botão abaixo.',
+      pdfUrl,
+    });
+  } catch (e) {
+    showToast('Erro ao gerar PDF: ' + e.message);
+  }
+}
+
+function downloadDataUrl(dataUrl, filename) {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename;
+  a.click();
+}
+
+function addReportToList(pdfUrl, title) {
+  const list = $('#reportsList');
+  if (list.textContent.includes('Nenhum PDF')) list.innerHTML = '';
+
+  const item = document.createElement('div');
+  item.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--stroke);border-radius:12px;background:rgba(255,255,255,.02)';
+  item.innerHTML = `<div><b style="font-size:12px">${escapeHTML(title)}</b><div style="font-size:10px;color:var(--muted);margin-top:2px">${nowTime()}</div></div>`;
+  const btn = document.createElement('button');
+  btn.className = 'msg-action-btn';
+  btn.textContent = '⬇ Baixar PDF';
+  btn.onclick = () => downloadDataUrl(pdfUrl, 'resumo-executivo-axygin.pdf');
+  item.appendChild(btn);
+  list.appendChild(item);
+}
+
+// =========================================================================
+// GERAR JOGO 3D STREAM
+// =========================================================================
+async function sendGameStream(pedido, files) {
+  appendMessage({ role: 'user', content: pedido, files });
+  chatHistory.push({ role: 'user', content: pedido });
+
+  const statusEl = appendMessage({ role: 'assistant', content: 'Iniciando pipeline 3D Open-World...' });
+
+  try {
+    const res = await fetch('/api/gerar-jogo-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pedido, files }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let result = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = JSON.parse(line.slice(6));
+
+        if (payload.type === 'progress') {
+          const stageLabel = {
+            architect: 'ARCHITECTING (Cérebro)',
+            constructor: 'CONSTRUCTING (Executor 3D)',
+            synthesis: 'POLISHING',
+            assets: 'FETCHING CC0 ASSETS',
+            audit: 'AUDITING HTML',
+            done: 'LIVE',
+          }[payload.stage] || payload.stage.toUpperCase();
+          statusEl.innerHTML = renderMarkdownLite(`**Pipeline fundido:** ${stageLabel} — ${payload.pct}%`);
+        }
+
+        if (payload.type === 'result') result = payload;
+        if (payload.type === 'error') throw new Error(payload.message);
+      }
+    }
+
+    if (!result) throw new Error('Stream encerrado sem resultado');
+
+    statusEl.closest('.msg-row')?.remove();
+    const summary = `Jogo 3D gerado com sucesso.\n\n**Tempo total:** ${(result.meta.totalMs / 1000).toFixed(1)}s\n**Engine:** ${result.meta.engine}\n**Auditoria:** ${result.meta.audit?.ok ? 'OK' : 'Avisos: ' + (result.meta.audit?.issues || []).join(', ')}`;
+    appendMessage({ role: 'assistant', content: summary, gameResult: result });
+    chatHistory.push({ role: 'assistant', content: summary });
+
+    openGame(result.final);
+
+    const ttsUrl = result.audio?.tts?.welcome;
+    if (ttsUrl) {
+      tocarVozAxygin(ttsUrl, { interrupt: true }).catch(console.error);
+    } else {
+      window.__AXYGIN_FACE_CTRL__?.triggerSpeakPulse(2600);
+    }
+  } catch (err) {
+    statusEl.textContent = `Erro na geração: ${err.message}`;
+  }
+}
+
+// =========================================================================
+// SANDBOX JOGO 3D
+// =========================================================================
+function openGame(html) {
+  currentGameHTML = html;
+  $('#sandbox').srcdoc = html;
+  $('#gameOverlay').classList.add('open');
+}
+
+$('#btnBackChat').onclick = () => $('#gameOverlay').classList.remove('open');
+$('#btnFullscreen').onclick = () => $('#sandbox').requestFullscreen?.().catch(() => {});
+$('#btnDownloadGame').onclick = () => {
+  if (!currentGameHTML) return;
+  const blob = new Blob([currentGameHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'axygin-game.html';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+// =========================================================================
+// BOOT
+// =========================================================================
+init3DCodeFace();
+loadEngines();
+</script>
+</body>
+</html>
