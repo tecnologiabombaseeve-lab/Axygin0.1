@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Axygin // IA 3D Open-World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#09090B; --panel:#0E0E11; --glass:rgba(22,22,26,.78);
+    --stroke:rgba(255,255,255,.08); --stroke-2:rgba(255,255,255,.14);
+    --amber-1:#F59E0B; --amber-2:#FBBF24;
+    --text:#E4E4E7; --muted:#71717A; --ok:#22C55E; --err:#EF4444;
+    --spring:cubic-bezier(.32,.72,0,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.025;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* Layout */
+  .app{display:grid;grid-template-columns:300px 1fr;height:100%;position:relative;z-index:1}
+
+  /* Top dynamic pill */
+  .core-pill{position:fixed;top:12px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--stroke);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;
+    z-index:60;white-space:nowrap}
+  .core-pill .dot{width:7px;height:7px;border-radius:50%;
+    background:linear-gradient(135deg,var(--amber-1),var(--amber-2));
+    box-shadow:0 0 10px var(--amber-1)}
+  .core-pill .wave{display:flex;gap:2px;align-items:center;height:11px}
+  .core-pill .wave i{width:2px;background:var(--amber-2);border-radius:2px;animation:wave .8s ease-in-out infinite}
+  .core-pill .wave i:nth-child(2){animation-delay:.15s}
+  .core-pill .wave i:nth-child(3){animation-delay:.3s}
+  @keyframes wave{0%,100%{height:3px}50%{height:11px}}
+
+  /* Sidebar motores */
+  .sidebar{background:var(--panel);border-right:1px solid var(--stroke);
+    display:flex;flex-direction:column;overflow:hidden;padding-top:52px}
+  .sidebar-head{padding:14px 16px 10px;border-bottom:1px solid var(--stroke)}
+  .brand{font:700 16px/1 'Inter',sans-serif;letter-spacing:-.02em}
+  .brand span{color:var(--amber-2)}
+  .brand-sub{font:500 10px/1.4 'JetBrains Mono',monospace;color:var(--muted);margin-top:6px;letter-spacing:.06em}
+  .sidebar-scroll{flex:1;overflow-y:auto;padding:12px 14px 20px}
+  .engine-card{background:rgba(255,255,255,.025);border:1px solid var(--stroke);
+    border-radius:14px;padding:12px;margin-bottom:10px}
+  .engine-card h3{margin:0 0 6px;font:600 12px/1.2 'Inter',sans-serif;display:flex;justify-content:space-between;align-items:center}
+  .engine-card h3 .badge{font:600 9px/1 'JetBrains Mono',monospace;padding:4px 6px;border-radius:6px;
+    background:rgba(245,158,11,.14);color:var(--amber-2);border:1px solid rgba(245,158,11,.25)}
+  .engine-card h3 .badge.off{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--stroke)}
+  .engine-role{font:400 11px/1.35 'Inter',sans-serif;color:var(--muted);margin-bottom:8px}
+  .engine-card select{width:100%;background:#141418;color:var(--text);border:1px solid var(--stroke-2);
+    border-radius:8px;padding:7px 8px;font:500 11px/1 'Inter',sans-serif;outline:none;margin-bottom:8px}
+  .cap-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+  .cap-list li{font:500 9px/1 'JetBrains Mono',monospace;color:var(--muted);
+    background:rgba(255,255,255,.035);border:1px solid var(--stroke);padding:4px 6px;border-radius:6px}
+  .voice-chain{margin:8px 0 0;padding-left:16px;font:400 10px/1.45 'JetBrains Mono',monospace;color:var(--muted)}
+
+  /* Main chat */
+  .main{display:flex;flex-direction:column;min-width:0;padding-top:48px;position:relative}
+  .chat-scroll{flex:1;overflow-y:auto;padding:18px 22px 120px;scroll-behavior:smooth}
+  .welcome{max-width:780px;margin:10px auto;background:var(--glass);border:1px solid var(--stroke);
+    border-radius:18px;padding:18px 20px;backdrop-filter:blur(14px)}
+  .welcome h1{margin:0 0 8px;font:700 20px/1.2 'Inter',sans-serif;letter-spacing:-.02em}
+  .welcome p{margin:0 0 12px;font:400 13px/1.5 'Inter',sans-serif;color:var(--muted)}
+  .welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .welcome-item{background:rgba(255,255,255,.03);border:1px solid var(--stroke);border-radius:10px;padding:10px}
+  .welcome-item b{display:block;font:600 11px/1.2 'Inter',sans-serif;color:var(--amber-2);margin-bottom:4px}
+  .welcome-item span{font:400 11px/1.35 'Inter',sans-serif;color:var(--muted)}
+
+  .msg{max-width:840px;margin:0 auto 14px;display:flex;gap:10px}
+  .msg.user{flex-direction:row-reverse}
+  .avatar{width:28px;height:28px;border-radius:8px;flex:0 0 28px;display:grid;place-items:center;
+    font:700 10px/1 'JetBrains Mono',monospace;border:1px solid var(--stroke)}
+  .msg.user .avatar{background:rgba(245,158,11,.16);color:var(--amber-2)}
+  .msg.assistant .avatar{background:rgba(255,255,255,.05);color:var(--text)}
+  .bubble{background:var(--glass);border:1px solid var(--stroke);border-radius:14px;
+    padding:11px 14px;font:400 13px/1.55 'Inter',sans-serif;max-width:calc(100% - 80px);
+    overflow-wrap:anywhere;backdrop-filter:blur(12px)}
+  .msg.user .bubble{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.22)}
+  .bubble pre{background:#0A0A0D;border:1px solid var(--stroke);border-radius:10px;
+    padding:10px;overflow-x:auto;font:500 11.5px/1.45 'JetBrains Mono',monospace;margin:8px 0}
+  .bubble code{font-family:'JetBrains Mono',monospace;font-size:12px}
+  .bubble-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .mini-btn{border:1px solid var(--stroke-2);background:rgba(255,255,255,.04);color:var(--text);
+    border-radius:999px;padding:5px 10px;font:600 10px/1 'JetBrains Mono',monospace;cursor:pointer}
+  .mini-btn:hover{border-color:var(--amber-1);color:var(--amber-2)}
+  .attachments-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .att-chip{font:500 10px/1 'JetBrains Mono',monospace;color:var(--amber-2);
+    background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);padding:4px 8px;border-radius:999px}
+
+  /* Game card inside chat */
+  .game-card{margin-top:10px;padding:12px;border-radius:12px;background:rgba(245,158,11,.07);
+    border:1px solid rgba(245,158,11,.28)}
+  .game-card h4{margin:0 0 6px;font:700 12px/1.2 'Inter',sans-serif;color:var(--amber-2)}
+  .game-card p{margin:0 0 10px;font:400 11px/1.4 'Inter',sans-serif;color:var(--muted)}
+
+  /* Composer */
+  .composer-wrap{position:fixed;bottom:0;left:300px;right:0;padding:12px 22px 18px;
+    background:linear-gradient(180deg,transparent,rgba(9,9,11,.92) 30%);z-index:40}
+  .composer{max-width:840px;margin:0 auto;background:var(--glass);border:1px solid var(--stroke-2);
+    border-radius:18px;padding:10px 12px;backdrop-filter:blur(16px)}
+  .composer textarea{width:100%;min-height:52px;max-height:140px;resize:none;border:0;outline:0;
+    background:transparent;color:var(--text);font:400 13.5px/1.45 'Inter',sans-serif}
+  .composer textarea::placeholder{color:var(--muted)}
+  .composer-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .mode-group{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--stroke);
+    border-radius:999px;padding:2px}
+  .mode-btn{border:0;background:transparent;color:var(--muted);font:600 10px/1 'JetBrains Mono',monospace;
+    padding:6px 10px;border-radius:999px;cursor:pointer}
+  .mode-btn.active{background:linear-gradient(135deg,var(--amber-1),var(--amber-2));color:#09090B}
+  .icon-btn{border:1px solid var(--stroke-2);background:rgba(255,255,255,.04);color:var(--text);
+    border-radius:10px;height:32px;padding:0 10px;font:600 11px/1 'Inter',sans-serif;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px}
+  .icon-btn:hover{border-color:var(--amber-1)}
+  .send-btn{margin-left:auto;border:0;background:linear-gradient(135deg,var(--amber-1),var(--amber-2));
+    color:#09090B;font:700 12px/1 'Inter',sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
+  .send-btn:disabled{opacity:.5;cursor:wait}
+  .files-strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .file-chip{display:inline-flex;align-items:center;gap:6px;font:500 10px/1 'JetBrains Mono',monospace;
+    background:rgba(255,255,255,.05);border:1px solid var(--stroke-2);padding:5px 8px;border-radius:999px}
+  .file-chip button{border:0;background:transparent;color:var(--err);cursor:pointer;font-weight:700}
+
+  /* Sandbox overlay */
+  #gameOverlay{position:fixed;inset:0;background:#000;z-index:80;display:none}
+  #gameOverlay.open{display:block}
+  #sandbox{width:100%;height:100%;border:0;background:#000}
+  .overlay-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);
+    display:flex;gap:8px;align-items:center;background:rgba(15,15,18,.86);
+    border:1px solid var(--stroke-2);border-radius:999px;padding:6px 10px;
+    backdrop-filter:blur(14px);z-index:90}
+  .overlay-bar button{border:1px solid var(--stroke-2);background:rgba(255,255,255,.05);
+    color:var(--text);border-radius:999px;padding:6px 11px;font:600 11px/1 'Inter',sans-serif;cursor:pointer}
+  .overlay-bar button.primary{background:linear-gradient(135deg,var(--amber-1),var(--amber-2));
+    color:#09090B;border:0}
+
+  .progress-bar{position:fixed;bottom:0;left:0;height:2px;width:0%;
+    background:linear-gradient(90deg,var(--amber-1),var(--amber-2));z-index:70;
+    transition:width .35s var(--spring)}
+
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:fixed;inset:0 30% 0 0;z-index:55;transform:translateX(-105%);
+      transition:transform .35s var(--spring);padding-top:48px}
+    .sidebar.open{transform:translateX(0);box-shadow:20px 0 50px rgba(0,0,0,.5)}
+    .composer-wrap{left:0;padding:10px 12px 14px}
+    .chat-scroll{padding:14px 12px 130px}
+    .mobile-menu-btn{display:inline-flex!important}
+  }
+  .mobile-menu-btn{display:none}
+</style>
+</head>
+<body>
+
+<div class="core-pill" id="corePill">
+  <span class="dot"></span>
+  <span id="pillText">AX-CORE // BOOT</span>
+  <span class="wave" id="pillWave" hidden><i></i><i></i><i></i></span>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR MOTORES -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand">Axygin <span>3D</span></div>
+      <div class="brand-sub">ENGINE CATALOG // OBSIDIAN & LIQUID AMBER</div>
+    </div>
+    <div class="sidebar-scroll" id="engineList">
+      <div class="engine-card">Carregando catálogo de motores...</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT -->
+  <main class="main">
+    <div class="chat-scroll" id="chatScroll">
+      <div class="welcome" id="welcomeCard">
+        <h1>Axygin — IA completa 3D Open-World</h1>
+        <p>Chat com análise de arquivos, voz processada e geração de jogos 3D com PBR anti-porcelana. Os motores disponíveis ficam no painel lateral.</p>
+        <div class="welcome-grid">
+          <div class="welcome-item"><b>Cérebro</b><span>DeepSeek V4 — GDD, física, matemática</span></div>
+          <div class="welcome-item"><b>Mãos</b><span>Nemotron 3 Ultra — código Three.js/PBR</span></div>
+          <div class="welcome-item"><b>Áudio</b><span>ElevenLabs + cadeia Web Audio processada</span></div>
+          <div class="welcome-item"><b>Assets</b><span>Poly Haven + ambientCG CC0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="files-strip" id="filesStrip"></div>
+        <textarea id="input" placeholder="Converse com a Axygin, envie arquivos ou peça um jogo 3D de mundo aberto..."></textarea>
+        <div class="composer-bar">
+          <button class="icon-btn mobile-menu-btn" id="btnMenu">☰ Motores</button>
+          <div class="mode-group">
+            <button class="mode-btn active" data-mode="chat" id="modeChat">Chat IA</button>
+            <button class="mode-btn" data-mode="game" id="modeGame">Gerar Jogo 3D</button>
+          </div>
+          <input type="file" id="fileInput" multiple hidden />
+          <button class="icon-btn" id="btnAttach">＋ Anexar</button>
+          <button class="icon-btn" id="btnVoiceToggle">🔊 Voz: ON</button>
+          <button class="send-btn" id="btnSend">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Overlay do jogo -->
+<div id="gameOverlay">
+  <div class="overlay-bar">
+    <button id="btnBackChat">← Voltar ao Chat</button>
+    <button id="btnFullscreen">Tela Cheia</button>
+    <button class="primary" id="btnDownloadGame">Baixar HTML</button>
+  </div>
+  <iframe id="sandbox" title="Axygin Game Sandbox"
+    sandbox="allow-scripts allow-pointer-lock allow-forms"
+    allow="autoplay; fullscreen"></iframe>
+</div>
+
+<script type="module">
+import { tocarVozAxygin } from '/voice.js';
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+let enginesCatalog = null;
+let mode = 'chat';
+let voiceEnabled = true;
+let pendingFiles = [];
+let chatHistory = []; // { role, content }
+let currentGameHTML = '';
+let busy = false;
+
+const pillText = $('#pillText');
+const pillWave = $('#pillWave');
+const chatScroll = $('#chatScroll');
+const input = $('#input');
+const btnSend = $('#btnSend');
+const progressBar = $('#progressBar');
+const sandbox = $('#sandbox');
+const gameOverlay = $('#gameOverlay');
+
+function setPill(text, wave = false) {
+  pillText.textContent = text;
+  pillWave.hidden = !wave;
+}
+
+function setProgress(pct) {
+  progressBar.style.width = `${pct}%`;
+  if (pct >= 100) setTimeout(() => { progressBar.style.width = '0%'; }, 500);
+}
+
+// ---------------- Catálogo de motores ----------------
+async function loadEngines() {
+  try {
+    const res = await fetch('/api/engines');
+    enginesCatalog = await res.json();
+    renderEngines(enginesCatalog);
+    const ok = enginesCatalog.configured?.nvidia;
+    setPill(ok ? 'AX-CORE // ONLINE' : 'AX-CORE // SEM NVIDIA_API_KEY');
+  } catch {
+    setPill('AX-CORE // OFFLINE');
+  }
+}
+
+function badge(configured, labelOn = 'ATIVO', labelOff = 'OFF') {
+  return `<span class="badge ${configured ? '' : 'off'}">${configured ? labelOn : labelOff}</span>`;
+}
+
+function renderEngines(cat) {
+  const el = $('#engineList');
+  const brainOptions = (cat.brain?.models || []).map(m =>
+    `<option value="${m.id}" ${m.id === cat.brain.current ? 'selected' : ''}>${m.label || m.id}</option>`
+  ).join('');
+  const handsOptions = (cat.hands?.models || []).map(m =>
+    `<option value="${m.id}" ${m.id === cat.hands.current ? 'selected' : ''}>${m.label || m.id}</option>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="engine-card">
+      <h3>Cérebro (Arquiteto) ${badge(cat.brain?.configured)}</h3>
+      <div class="engine-role">${cat.brain?.role || ''}</div>
+      <select id="selBrain">${brainOptions}</select>
+      <ul class="cap-list">${(cat.brain?.capabilities || []).map(c => `<li>${c}</li>`).join('')}</ul>
+    </div>
+
+    <div class="engine-card">
+      <h3>Mãos (Construtor) ${badge(cat.hands?.configured)}</h3>
+      <div class="engine-role">${cat.hands?.role || ''}</div>
+      <select id="selHands">${handsOptions}</select>
+      <ul class="cap-list">${(cat.hands?.capabilities || []).map(c => `<li>${c}</li>`).join('')}</ul>
+    </div>
+
+    <div class="engine-card">
+      <h3>Áudio ${badge(cat.audio?.configured)}</h3>
+      <div class="engine-role">${cat.audio?.role || ''}</div>
+      <ul class="cap-list">${(cat.audio?.capabilities || []).map(c => `<li>${c}</li>`).join('')}</ul>
+      <ol class="voice-chain">${(cat.audio?.voiceChain || []).map(v => `<li>${v}</li>`).join('')}</ol>
+    </div>
+
+    <div class="engine-card">
+      <h3>Assets CC0</h3>
+      <div class="engine-role">${cat.assets?.role || ''}</div>
+      <ul class="cap-list">
+        ${(cat.assets?.sources || []).map(s => `<li>${s.label} (${s.license}) ${s.enabled ? '✓' : '—'}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="engine-card">
+      <h3>Pipeline 3D</h3>
+      <ul class="cap-list">${(cat.pipeline?.rules || []).map(r => `<li>${r}</li>`).join('')}</ul>
+    </div>
+  `;
+}
+
+// ---------------- Chat rendering ----------------
+function escapeHTML(str = '') {
+  return str.replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
+function renderMarkdownLite(text = '') {
+  const escaped = escapeHTML(text);
+  const parts = escaped.split(/```/);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) {
+      // bloco de código
+      const nl = part.indexOf('\n');
+      const code = nl >= 0 ? part.slice(nl + 1) : part;
+      return `<pre><code>${code}</code></pre>`;
+    }
+    return part
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }).join('');
+}
+
+function appendMessage({ role, content, audioUrl = null, files = [], gameResult = null }) {
+  $('#welcomeCard')?.remove();
+
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = role === 'user' ? 'EU' : 'AX';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+
+  if (files?.length) {
+    const row = document.createElement('div');
+    row.className = 'attachments-row';
+    files.forEach(f => {
+      const chip = document.createElement('span');
+      chip.className = 'att-chip';
+      chip.textContent = f.name;
+      row.appendChild(chip);
+    });
+    bubble.appendChild(row);
+  }
+
+  const contentEl = document.createElement('div');
+  contentEl.className = 'msg-content';
+  contentEl.innerHTML = renderMarkdownLite(content || '');
+  bubble.appendChild(contentEl);
+
+  if (role === 'assistant' && audioUrl) {
+    const actions = document.createElement('div');
+    actions.className = 'bubble-actions';
+    const playBtn = document.createElement('button');
+    playBtn.className = 'mini-btn';
+    playBtn.textContent = '▶ Ouvir voz processada';
+    playBtn.onclick = () => tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+    actions.appendChild(playBtn);
+    bubble.appendChild(actions);
+  }
+
+  if (gameResult) {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <h4>Jogo 3D gerado pelo motor Axygin</h4>
+      <p>Pipeline: ${gameResult.meta?.engine || 'Axygin'} • ${Math.round((gameResult.meta?.totalMs || 0) / 1000)}s • Assets: ${gameResult.meta?.assets || 'procedural'} • Áudio: ${gameResult.meta?.audio || 'procedural'}</p>
+    `;
+    const actions = document.createElement('div');
+    actions.className = 'bubble-actions';
+
+    const openBtn = document.createElement('button');
+    openBtn.className = 'mini-btn';
+    openBtn.textContent = 'Abrir no Sandbox';
+    openBtn.onclick = () => openGame(gameResult.final);
+
+    const dlBtn = document.createElement('button');
+    dlBtn.className = 'mini-btn';
+    dlBtn.textContent = 'Baixar HTML';
+    dlBtn.onclick = () => downloadHTML(gameResult.final);
+
+    actions.append(openBtn, dlBtn);
+    card.appendChild(actions);
+    bubble.appendChild(card);
+  }
+
+  wrap.append(avatar, bubble);
+  chatScroll.appendChild(wrap);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+  return contentEl;
+}
+
+// ---------------- Arquivos ----------------
+const TEXT_EXT = /\.(txt|md|json|js|mjs|ts|tsx|jsx|html|css|scss|csv|xml|yml|yaml|svg|py|java|c|cpp|h|sh|log)$/i;
+
+$('#btnAttach').onclick = () => $('#fileInput').click();
+
+$('#fileInput').onchange = async (e) => {
+  const files = [...(e.target.files || [])];
+  for (const file of files) {
+    if (pendingFiles.length >= 8) break;
+    const name = file.name;
+    const type = file.type || '';
+
+    if (type.startsWith('image/')) {
+      const dataUrl = await readAsDataURL(file);
+      pendingFiles.push({ name, kind: 'image', type, dataUrl });
+    } else if (type.startsWith('audio/')) {
+      const dataUrl = await readAsDataURL(file);
+      pendingFiles.push({ name, kind: 'audio', type, dataUrl });
+    } else if (type.startsWith('text/') || TEXT_EXT.test(name)) {
+      const content = await file.text();
+      pendingFiles.push({ name, kind: 'text', type, content: content.slice(0, 20000) });
+    } else {
+      // binário genérico: envia apenas metadados
+      pendingFiles.push({ name, kind: 'meta', type, size: file.size });
+    }
+  }
+  e.target.value = '';
+  renderFilesStrip();
+};
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function renderFilesStrip() {
+  const strip = $('#filesStrip');
+  strip.innerHTML = '';
+  pendingFiles.forEach((f, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'file-chip';
+    chip.textContent = `${f.name}`;
+    const rm = document.createElement('button');
+    rm.textContent = '×';
+    rm.onclick = () => { pendingFiles.splice(idx, 1); renderFilesStrip(); };
+    chip.appendChild(rm);
+    strip.appendChild(chip);
+  });
+}
+
+// ---------------- Modo ----------------
+$$('.mode-btn').forEach(btn => {
+  btn.onclick = () => {
+    mode = btn.dataset.mode;
+    $$('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+    $('#btnSend').textContent = mode === 'game' ? 'Gerar Jogo 3D' : 'Enviar';
+    input.placeholder = mode === 'game'
+      ? 'Descreva o jogo 3D de mundo aberto (ex: ilha com carros, drift, texturas de pedra e metal)...'
+      : 'Converse com a Axygin, envie arquivos ou pergunte sobre os motores...';
+  };
+});
+
+// ---------------- Voz toggle ----------------
+$('#btnVoiceToggle').onclick = () => {
+  voiceEnabled = !voiceEnabled;
+  $('#btnVoiceToggle').textContent = voiceEnabled ? '🔊 Voz: ON' : '🔇 Voz: OFF';
+};
+
+// ---------------- Enviar ----------------
+btnSend.onclick = () => handleSend();
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+});
+
+async function handleSend() {
+  if (busy) return;
+  const text = input.value.trim();
+  if (!text && !pendingFiles.length) return;
+
+  busy = true;
+  btnSend.disabled = true;
+  const filesToSend = [...pendingFiles];
+
+  if (mode === 'chat') {
+    await sendChat(text, filesToSend);
+  } else {
+    await sendGame(text || 'Crie um jogo 3D de mundo aberto', filesToSend);
+  }
+
+  busy = false;
+  btnSend.disabled = false;
+}
+
+// ---------------- CHAT STREAM ----------------
+async function sendChat(text, files) {
+  input.value = '';
+  pendingFiles = [];
+  renderFilesStrip();
+
+  if (text) appendMessage({ role: 'user', content: text, files });
+  chatHistory.push({ role: 'user', content: text || '[arquivos anexados]' });
+
+  const replyEl = appendMessage({ role: 'assistant', content: '...' });
+  const bubble = replyEl.closest('.bubble');
+  setPill('AX-CORE // CHAT STREAM', true);
+
+  const model = $('#selBrain')?.value || enginesCatalog?.brain?.current;
+
+  try {
+    const res = await fetch('/api/chat-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: chatHistory,
+        model,
+        files,
+        voice: voiceEnabled,
+      }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullText = '';
+    let audioUrl = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = JSON.parse(line.slice(6));
+
+        if (payload.type === 'delta') {
+          fullText += payload.text;
+          replyEl.innerHTML = renderMarkdownLite(fullText);
+          chatScroll.scrollTop = chatScroll.scrollHeight;
+        }
+
+        if (payload.type === 'done') {
+          fullText = payload.message || fullText;
+          audioUrl = payload.audioUrl || null;
+          replyEl.innerHTML = renderMarkdownLite(fullText);
+        }
+
+        if (payload.type === 'error') throw new Error(payload.message);
+      }
+    }
+
+    chatHistory.push({ role: 'assistant', content: fullText });
+
+    if (audioUrl) {
+      const actions = document.createElement('div');
+      actions.className = 'bubble-actions';
+      const playBtn = document.createElement('button');
+      playBtn.className = 'mini-btn';
+      playBtn.textContent = '▶ Ouvir voz processada';
+      playBtn.onclick = () => tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+      actions.appendChild(playBtn);
+      bubble.appendChild(actions);
+
+      if (voiceEnabled) {
+        tocarVozAxygin(audioUrl, { interrupt: true }).catch(console.error);
+      }
+    }
+  } catch (err) {
+    console.error(err);
+    replyEl.textContent = `Erro: ${err.message}`;
+  } finally {
+    setPill('AX-CORE // ONLINE', false);
+  }
+}
+
+// ---------------- GERAR JOGO STREAM ----------------
+async function sendGame(pedido, files) {
+  input.value = '';
+  pendingFiles = [];
+  renderFilesStrip();
+
+  appendMessage({ role: 'user', content: pedido, files });
+  chatHistory.push({ role: 'user', content: pedido });
+
+  const statusEl = appendMessage({ role: 'assistant', content: 'Iniciando pipeline 3D...' });
+  setPill('AX-CORE // ARCHITECTING', true);
+  setProgress(5);
+
+  try {
+    const res = await fetch('/api/gerar-jogo-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pedido, files }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let result = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const payload = JSON.parse(line.slice(6));
+
+        if (payload.type === 'progress') {
+          setProgress(payload.pct);
+          const stageLabel = {
+            architect: 'ARCHITECTING (DeepSeek)',
+            constructor: 'CONSTRUCTING (Nemotron)',
+            synthesis: 'POLISHING',
+            assets: 'FETCHING CC0 ASSETS',
+            audit: 'AUDITING HTML',
+            done: 'LIVE',
+          }[payload.stage] || payload.stage.toUpperCase();
+          setPill(`AX-CORE // ${stageLabel}`, payload.stage !== 'done');
+          statusEl.innerHTML = renderMarkdownLite(`**Pipeline:** ${stageLabel} — ${payload.pct}%`);
+        }
+
+        if (payload.type === 'result') result = payload;
+        if (payload.type === 'error') throw new Error(payload.message);
+      }
+    }
+
+    if (!result) throw new Error('Stream encerrado sem resultado');
+
+    statusEl.closest('.msg')?.remove();
+    const summary = `Jogo 3D gerado com sucesso.\n\n**Tempo total:** ${(result.meta.totalMs / 1000).toFixed(1)}s\n**Engine:** ${result.meta.engine}\n**Auditoria:** ${result.meta.audit?.ok ? 'OK' : 'Avisos: ' + (result.meta.audit?.issues || []).join(', ')}`;
+    appendMessage({ role: 'assistant', content: summary, gameResult: result });
+    chatHistory.push({ role: 'assistant', content: summary });
+
+    openGame(result.final);
+    setPill('AX-CORE // LIVE', false);
+    setProgress(100);
+
+    // Toca voz de boas-vindas se existir
+    const ttsUrl = result.audio?.tts?.welcome;
+    if (ttsUrl && voiceEnabled) {
+      tocarVozAxygin(ttsUrl, { interrupt: true }).catch(console.error);
+    }
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = `Erro na geração: ${err.message}`;
+    setPill('AX-CORE // ERROR', false);
+  }
+}
+
+// ---------------- Sandbox ----------------
+function openGame(html) {
+  currentGameHTML = html;
+  sandbox.srcdoc = html;
+  gameOverlay.classList.add('open');
+  $('#sidebar').classList.remove('open');
+}
+
+$('#btnBackChat').onclick = () => {
+  gameOverlay.classList.remove('open');
+};
+$('#btnFullscreen').onclick = () => {
+  sandbox.requestFullscreen?.().catch(() => {});
+};
+$('#btnDownloadGame').onclick = () => downloadHTML(currentGameHTML);
+
+function downloadHTML(html) {
+  if (!html) return;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'axygin-game.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---------------- Mobile sidebar ----------------
+$('#btnMenu').onclick = () => $('#sidebar').classList.toggle('open');
+
+// ---------------- Boot ----------------
+loadEngines();
+</script>
+</body>
+</html>
