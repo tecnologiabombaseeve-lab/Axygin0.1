@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+<title>Axygin — Assistente corporativo & IA 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo-box">A</div>
+      <div class="brand-text">
+        <h1>Axygin</h1>
+        <span>Assistente corporativo</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="status-pill" id="topStatus"><i></i><span>Verificando...</span></div>
+      <button class="icon-circle" id="btnVoiceSpeak" title="Falar com a Axygin">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">Visão geral</button>
+    <button class="tab-btn" data-tab="chat">Conversas</button>
+    <button class="tab-btn" data-tab="automations">Automações</button>
+    <button class="tab-btn" data-tab="reports">Relatórios</button>
+  </nav>
+
+  <main class="view-scroll" id="viewScroll">
+    <section class="tab-view active" id="view-overview">
+      <div class="hero-visual">
+        <canvas id="faceCanvas"></canvas>
+        <div class="hero-code">const agent = await
+{
+  core: "venice-core",
+  brain: "deepseek-v4.1",
+  executor: "nemotron-3",
+  cohere: "command-a+",
+  tokens: 1M
+}</div>
+        <div class="face-hud" id="faceHud">3D CODE-FACE // IDLE</div>
+      </div>
+
+      <div class="kicker">AXYGIN ATIVO</div>
+      <div class="greeting-row">
+        <div>
+          <h2>Bom dia, Admin.</h2>
+          <p>Como posso ajudar sua operação hoje?</p>
+        </div>
+        <span class="online-chip" id="heroOnline"><i></i> Online</span>
+      </div>
+
+      <div class="quick-chips">
+        <button class="chip-btn" data-quick="Novo relatório executivo dos indicadores operacionais">📄 Novo relatório</button>
+        <button class="chip-btn" data-quick="Analisar dados operacionais e apontar principais gargalos">📊 Analisar dados</button>
+        <button class="chip-btn" data-quick="Automatizar fluxo de relatório executivo em PDF">⚡ Automatizar tarefa</button>
+        <button class="chip-btn" data-quick="Gerar jogo 3D de mundo aberto com carros e física de drift">🎮 Gerar Jogo 3D</button>
+      </div>
+
+      <div class="engine-panel">
+        <div class="engine-panel-head"><h3>Configuração de Motores</h3></div>
+        <div class="engine-panel-sub">Núcleo VENICE-CORE fundido: modelos operam juntos por função, sem troca manual.</div>
+        <div id="fusedRolesContainer"></div>
+        <div class="fused-bar">
+          <div>Núcleo Axygin Fundido</div>
+          <span>OpenRouter + NVIDIA + Cohere + DSP + CC0</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="view-chat">
+      <div class="date-chip">Hoje</div>
+      <div id="chatMessages"></div>
+    </section>
+
+    <section class="tab-view" id="view-automations">
+      <div class="engine-panel">
+        <div class="engine-panel-head"><h3>Automações Axygin</h3></div>
+        <div class="engine-panel-sub">Fluxos executados pelo cérebro fundido.</div>
+        <div class="quick-chips">
+          <button class="chip-btn" data-auto="Gere um relatório executivo em PDF sobre performance 3D e recomendações">🔍 Auditoria 3D + PDF</button>
+          <button class="chip-btn" data-auto="Crie um roteiro de vídeo corporativo em 4 cenas com narração e prompts visuais">🎬 Roteiro de Vídeo</button>
+          <button class="chip-btn" data-auto="Gerar jogo 3D de mundo aberto com carros e física de drift">🎮 Pipeline Jogo 3D</button>
+          <button class="chip-btn" data-auto="Analisar dados operacionais e gerar resumo executivo">📊 Análise + Resumo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="view-reports">
+      <div class="engine-panel">
+        <div class="engine-panel-head"><h3>Relatórios gerados</h3></div>
+        <div class="engine-panel-sub">Resumos executivos em PDF prontos para baixar.</div>
+        <div id="reportsList" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:400 12px/1.4 Inter,sans-serif;color:var(--muted)">Nenhum PDF gerado ainda. Peça um resumo executivo no chat.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="composer-area">
+    <div class="attach-menu" id="attachMenu">
+      <div class="attach-item" id="menuFiles">
+        <div class="attach-left"><div class="attach-ico">📄</div><div><b>Arquivos</b><span>PDF, DOC, XLS, TXT, JSON, JS</span></div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuImage">
+        <div class="attach-left"><div class="attach-ico">🖼</div><div><b>Imagem</b><span>JPG, PNG, WEBP</span></div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuVideo">
+        <div class="attach-left"><div class="attach-ico">🎥</div><div><b>Criar vídeo</b><span>Roteiro cena a cena + prompts</span></div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+      <div class="attach-item" id="menuAudio">
+        <div class="attach-left"><div class="attach-ico">🎙</div><div><b>Áudio</b><span>Grave ou envie um arquivo</span></div></div>
+        <span style="color:var(--muted)">›</span>
+      </div>
+    </div>
+
+    <div class="files-strip" id="filesStrip"></div>
+    <div class="input-bar">
+      <input id="chatInput" placeholder="Mensagem para o Axygin..." />
+      <button class="send-circle" id="btnSend">↑</button>
+    </div>
+
+    <div class="bottom-actions">
+      <button class="bottom-btn" id="btnAnexar"><span class="bico">📎</span>Anexar</button>
+      <button class="bottom-btn" id="btnImg"><span class="bico">🖼</span>Imagem</button>
+      <button class="bottom-btn" id="btnVideo"><span class="bico">🎥</span>Criar vídeo</button>
+      <button class="bottom-btn" id="btnAudio"><span class="bico">🎙</span>Áudio</button>
+      <button class="bottom-btn" id="btnModeGame"><span class="bico">🎮</span>Jogo 3D</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInputAny" multiple hidden />
+<input type="file" id="fileInputImage" accept="image/*" hidden />
+<input type="file" id="fileInputAudio" accept="audio/*" hidden />
+
+<div id="gameOverlay">
+  <div class="overlay-bar">
+    <button id="btnBackChat">← Voltar</button>
+    <button id="btnFullscreen">Tela Cheia</button>
+    <button class="primary" id="btnDownloadGame">Baixar HTML</button>
+  </div>
+  <iframe id="sandbox" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="autoplay; fullscreen"></iframe>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
