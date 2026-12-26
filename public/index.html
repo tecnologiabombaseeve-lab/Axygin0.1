@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rubi, chat em Vidro Warp · Axygin HybridMind</title>
+<meta name="description" content="Chat em vidro transparente preto e vermelho com rosto 3D de partículas, voz automática local/cloud, PDF, anexos e geração de jogos 3D.">
+<style>
+:root{color-scheme:dark;--tx:#f6eef0;--r:#c41230;--s:cubic-bezier(.2,1.65,.3,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;overflow:hidden}
+body{background:#080305;color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,Roboto,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#app{position:relative;display:flex;gap:12px;height:100%;padding:12px}
+button,textarea,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;border-radius:16px;padding:8px 14px;transition:transform .45s var(--s),background .25s}
+button:active{transform:scale(.76);transition-duration:.08s}
+:focus-visible{outline:2px solid #ff8c9a;outline-offset:2px}
+textarea:focus-visible{outline:0}
+.g{background:linear-gradient(145deg,#ffffff2b,#ffffff08 35%,#ffffff03 65%,#ffffff17);border:2px solid #ffffff2b;border-radius:28px;-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 2px 1px #ffffff40,inset 0 -2px 1px #ffffff1a,0 8px 28px #0006}
+aside{width:250px;flex:none;display:flex;flex-direction:column;gap:8px;padding:14px}
+#novo,#env{background:var(--r);font-weight:600}
+#busca{background:#ffffff10;border-radius:16px;padding:10px 14px}
+#lista{overflow:auto;flex:1}
+.c{display:flex;border-radius:16px}.c.on{background:#ffffff12}
+.c button:first-child{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.c input{flex:1;min-width:0;padding:8px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;transition:transform .55s var(--s),opacity .3s}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px}
+.p{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.p button{font-size:13px;font-weight:600;background:#ffffff0d}
+.p button[aria-pressed=true]{background:var(--r)}
+#msgs{flex:1;overflow:auto;padding:8px}
+.col{max-width:720px;margin:auto}
+.m{margin:16px 0;transform-origin:0 100%;animation:abre .8s ease-out both}
+.u{display:flex;flex-direction:column;align-items:flex-end;transform-origin:100% 100%}
+@keyframes abre{from{opacity:0;transform:translateY(150px) scale(.2,.05) skewX(-24deg)}30%{opacity:1}55%{transform:translateY(-22px) scale(.92,1.2) skewX(9deg)}75%{transform:translateY(8px) scale(1.06,.94) skewX(-4deg)}to{opacity:1;transform:none}}
+.t{white-space:pre-wrap;overflow-wrap:anywhere;display:inline-block;padding:11px 16px;border:2px solid #ffffff12;border-radius:22px;background:#ffffff0c;max-width:100%}
+.u .t{background:#c4123066;max-width:85%}
+.t.pensa::before{content:'';display:block;width:44px;height:6px;margin:8px 0;border-radius:9px;background:var(--tx);animation:pensa .7s ease-in-out infinite alternate}
+@keyframes pensa{from{opacity:.2;transform:scaleX(.45)}to{opacity:.8}}
+pre{background:#0009;border-radius:14px;padding:12px;margin:8px 0;overflow-x:auto;white-space:pre}
+.ac{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;opacity:.75;margin-top:4px}
+.ac button{padding:5px 9px;border-radius:12px;background:#ffffff0d;font-size:11px}
+.vazio{text-align:center;margin-top:8vh;padding:28px 18px;animation:abre .6s var(--s) both}
+.vazio h1{font-size:28px;line-height:1.25;margin-bottom:20px}.vazio h1 span{display:block;color:#ff5a6e}
+.vazio button{margin:4px;background:#ffffff0f}
+#caixa{width:100%;max-width:720px;margin:auto;padding:10px;transition:transform .5s var(--s)}
+#caixa:focus-within{transform:translateY(-3px)}
+textarea{width:100%;resize:none;max-height:140px;padding:8px 10px;outline:0}
+.row{display:flex;justify-content:space-between;align-items:center}
+#env{width:46px;height:46px;border-radius:50%;padding:0;font-size:20px}
+#anx{font-size:12px;padding:0 10px;opacity:.85}
+#menu{display:none}
+.anel{position:fixed;z-index:9;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(#fff0 40%,#ffffff24 62%,#fff0 72%);pointer-events:none;animation:anel .6s cubic-bezier(.1,.8,.2,1) forwards}
+@keyframes anel{to{transform:scale(3.5);opacity:0}}
+@media(max-width:700px){#menu{display:block}aside{position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;background:#14070af2;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:0 8%;transform:scale(.1);opacity:0;visibility:hidden;transition:transform .5s var(--s),opacity .25s,visibility .5s}.aberto aside{transform:none;opacity:1;visibility:visible}.aberto main{transform:translateX(18%) scale(.88);opacity:.45}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.anel{display:none}}
+.g,.vazio.g,#caixa.g{border:0;background:linear-gradient(145deg,#ffffff1c,#ffffff05 35%,#ffffff00 65%,#ffffff12);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);box-shadow:inset 0 3px 10px #ffffff2b,inset 0 -3px 10px #ffffff14,0 0 24px #ff102855}
+.t,.u .t,.vazio button,.p button,#busca{border:0;background:radial-gradient(100% 100% at 30% 0%,#ffffff1f,transparent 60%),#ff102810;box-shadow:0 0 14px #ff102855}
+#env,#novo,.p button[aria-pressed=true]{background:#ff0a2499;box-shadow:0 0 20px #ff0a24cc}
+.vazio h1 span{color:#ff1f35;text-shadow:0 0 10px #ff1f35,0 0 30px #ff1f35}
+#caixa.g:focus-within{box-shadow:0 0 42px #ff1028bb}
+.t.pensa::before{background:#ff3045;box-shadow:0 0 16px #ff1f35,0 0 30px #ff1f35}
+.anel{background:none;box-shadow:0 0 22px #ff1028,inset 0 0 18px #ff102899}
+@media(max-width:700px){aside.g{background:#14070af2}}
+.t,.u .t{-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+#bg{position:fixed;inset:0;width:100%;height:100%;transition:opacity .6s;background:radial-gradient(70% 45% at 50% 28%,#4a0612,transparent 75%),radial-gradient(90% 50% at 10% 100%,#5c0012,transparent 70%),#070204}
+.conversa #bg{opacity:.55}
+.g,.vazio.g,#caixa.g{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.vazio.g{margin-top:max(8px,calc(46vh - 70px));padding:20px 14px}
+#ilha{position:fixed;z-index:4;left:50%;top:calc(84px + env(safe-area-inset-top,0px));translate:-50% 0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;background:#000c;box-shadow:0 0 22px #ff102888;opacity:0;scale:.3;filter:blur(10px);pointer-events:none;overflow:visible;white-space:nowrap;font-size:13px;transition:width .6s var(--s),opacity .3s,scale .6s var(--s),filter .4s}
+.ocupado #ilha{width:190px;opacity:1;scale:1;filter:none}
+#ilha s{width:3px;height:16px;border-radius:3px;background:#ff3550;animation:som .5s ease-in-out infinite alternate}
+#ilha s:nth-child(2){animation-delay:-.3s}#ilha s:nth-child(3){animation-delay:-.15s}#ilha s:nth-child(4){animation-delay:-.4s}
+#ilha b{margin-left:8px;font-weight:600}
+@keyframes som{to{transform:scaleY(.3)}}
+.ocupado #ilha::after{content:'';position:absolute;right:0;width:26px;height:26px;border-radius:50%;background:#000c;animation:gota 1.6s var(--s) infinite alternate}
+@keyframes gota{from{transform:none}to{transform:translateX(38px) scale(.75)}}
+@media(max-width:700px){aside.g{background:linear-gradient(145deg,#ffffff1f,#ffffff05 40%,#ffffff0d),#12040859;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.aberto main{opacity:.35}}
+.vazio.g{margin-top:max(8px,calc(100vh - 420px));padding:14px 10px}.vazio h1{font-size:20px;margin-bottom:10px}.vazio h1 span{display:block}.vazio button{font-size:13px;padding:7px 11px;margin:3px}
+@media(max-width:700px){aside.g{background:linear-gradient(145deg,#ffffff17,#ffffff03 40%,#ffffff0a);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);text-shadow:0 1px 4px #000,0 0 10px #000}.aberto main{opacity:1;transform:none}#busca{background:#0003}}
+@media(max-width:700px){aside.g{transform-origin:0 0;transition:transform .7s var(--s),opacity .25s,visibility .7s}body:not(.aberto) aside.g{transform:scale(.05) rotate(-25deg)}}
+
+/* Overlay do jogo 3D */
+#gameOverlay{position:fixed;inset:0;z-index:20;background:#050103;display:none;flex-direction:column}
+#gameOverlay.open{display:flex}
+.obar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 12px;background:#120408e6;border-bottom:1px solid #ff102855}
+.obar button{font-size:12px;padding:7px 12px;background:#ffffff12;border:1px solid #ffffff22}
+.obar button.primary{background:#c41230;border:0}
+#sandbox{flex:1;width:100%;border:0;background:#000}
+.toast{position:fixed;left:50%;bottom:26px;translate:-50% 0;z-index:30;background:#14070af2;border:1px solid #ff1028aa;box-shadow:0 0 18px #ff102866;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--s)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="ilha" role="status"><s></s><s></s><s></s><s></s><b></b></div>
+
+<div id="app">
+  <aside class="g">
+    <button id="novo">Nova conversa</button>
+    <input id="busca" placeholder="Buscar conversas" aria-label="Buscar conversas">
+    <div id="lista"></div>
+  </aside>
+
+  <main>
+    <header class="g">
+      <span><button id="menu" aria-label="Histórico">☰</button></span>
+      <div class="p">
+        <button aria-pressed="true" data-g="l" data-lang="pt-br">PT</button>
+        <button aria-pressed="false" data-g="l" data-lang="es">ES</button>
+        <button aria-pressed="true" data-g="m" data-mode="chat">Livre</button>
+        <button aria-pressed="false" data-g="m" data-mode="report">Avançado</button>
+      </div>
+    </header>
+
+    <div id="msgs" aria-live="polite"></div>
+
+    <div id="caixa" class="g">
+      <div id="anx"></div>
+      <textarea id="in" rows="1" placeholder="Pergunta qualquer coisa..." aria-label="Mensagem"></textarea>
+      <div class="row">
+        <label>
+          <input type="file" id="arq" multiple hidden>
+          <button id="mais" aria-label="Anexar arquivo">＋ Anexar</button>
+        </label>
+        <button id="env" aria-label="Enviar ou parar">↑</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="gameOverlay">
+  <div class="obar">
+    <button id="btnBackGame">Voltar</button>
+    <button id="btnFullGame">Tela cheia</button>
+    <button class="primary" id="btnDownGame">Baixar HTML</button>
+  </div>
+  <iframe id="sandbox" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="autoplay; fullscreen"></iframe>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// ============================================================================
+// 1. ESTADO E UTILITÁRIOS
+// ============================================================================
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const btn = (x, f, l) => { const b = el('button', '', x); b.onclick = f; if (l) b.setAttribute('aria-label', l); return b; };
+
+let cs = [], id = null, timer = null, arqs = [], anexosBackend = [], abortCtrl = null;
+let ultimaResp = '';
+let ultimoBufferAudio = null;
+let idiomaVoz = 'pt-br';
+let modoAtual = 'chat';
+
+try { cs = JSON.parse(localStorage.getItem('rubi_axygin')) || []; } catch {}
+const salvar = () => { try { localStorage.setItem('rubi_axygin', JSON.stringify(cs)); } catch {} };
+const atual = () => cs.find(c => c.id === id);
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function sanitizeReply(raw = '') {
+  return String(raw || '')
+    .replace(/<relatorio_tecnico>[\s\S]*?<\/relatorio_tecnico>/gi, '')
+    .replace(/<\/?(fala_jarvis|resumo_tecnico)>/gi, '')
+    .replace(/\[SEM_ENTREGA_DE_CODIGO\]/gi, '')
+    .replace(/\[NAO_EXECUTADO\]/gi, '')
+    .trim();
+}
+
+function limparParaVoz(t = '') {
+  return String(t)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]+`/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[*#_~>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// ============================================================================
+// 2. MOTOR DE VOZ (ElevenLabs + Spellophone local com DSP GRANDPA)
+// ============================================================================
+const VOICE_STATE = window.__AXYGIN_VOICE_STATE__ = {
+  speaking: false, level: 0, bass: 0, mid: 0, treble: 0, spectrum: new Uint8Array(32)
+};
+
+let audioCtxGlobal = null;
+let playbackAtivo = null;
+let speechSeq = 0;
+let espeakInst = null;
+let espeakPromise = null;
+
+const VOICE_PRESETS = {
+  grandpa: { idioma: 'pt-br', variante: 'croak', cfg: { pitch: 0.78, speed: 115, dist: 25, trem: 0, rev: 30, delay: 0, sub: 0, lp: 6500, vol: 130 } },
+  hacker:  { idioma: 'pt-br', variante: '',      cfg: { pitch: 0.74, speed: 125, dist: 35, trem: 0, rev: 20, delay: 0, sub: 0, lp: 7000, vol: 130 } },
+  natural: { idioma: 'pt-br', variante: '',      cfg: { pitch: 0.86, speed: 140, dist: 12, trem: 0, rev: 14, delay: 0, sub: 0, lp: 7800, vol: 125 } },
+  monstro: { idioma: 'pt-br', variante: 'croak', cfg: { pitch: 0.62, speed: 100, dist: 45, trem: 10, rev: 40, delay: 10, sub: 35, lp: 4500, vol: 140 } },
+  fantasma:{ idioma: 'pt-br', variante: 'whisper', cfg: { pitch: 0.82, speed: 105, dist: 10, trem: 0, rev: 55, delay: 25, sub: 0, lp: 6000, vol: 150 } },
+  demonio: { idioma: 'pt-br', variante: 'croak', cfg: { pitch: 0.66, speed: 110, dist: 40, trem: 10, rev: 45, delay: 15, sub: 40, lp: 5000, vol: 140 } },
+  granny:  { idioma: 'pt-br', variante: 'old',   cfg: { pitch: 0.88, speed: 115, dist: 20, trem: 25, rev: 35, delay: 0, sub: 0, lp: 6500, vol: 130 } }
+};
+let presetVoz = 'grandpa';
+
+function getAudioCtx() {
+  if (!audioCtxGlobal) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtxGlobal = new AC({ latencyHint: 'interactive' });
+  }
+  return audioCtxGlobal;
+}
+
+function unlockAudioOnce() {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  } catch {}
+}
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+window.addEventListener('touchstart', unlockAudioOnce, { once: true, passive: true });
+
+function pararAudio() {
+  speechSeq++;
+  if (playbackAtivo) {
+    try { playbackAtivo.stop(); } catch {}
+    playbackAtivo = null;
+  }
+  try { speechSynthesis?.cancel?.(); } catch {}
+  VOICE_STATE.speaking = false;
+  VOICE_STATE.level = 0;
+}
+
+function conectarAnalyser(sourceNode, ctx) {
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 512;
+  analyser.smoothingTimeConstant = 0.72;
+  sourceNode.connect(analyser);
+  analyser.connect(ctx.destination);
+
+  const freq = new Uint8Array(analyser.frequencyBinCount);
+  let raf = 0, alive = true;
+
+  function tick() {
+    if (!alive) return;
+    analyser.getByteFrequencyData(freq);
+    const n = freq.length;
+    let sum = 0, b = 0, m = 0, t = 0;
+    const bEnd = Math.floor(n * 0.14), mEnd = Math.floor(n * 0.52);
+    for (let i = 0; i < n; i++) {
+      const v = freq[i] / 255;
+      sum += v * v;
+      if (i < bEnd) b += v; else if (i < mEnd) m += v; else t += v;
+    }
+    const rms = Math.sqrt(sum / n);
+    const midAvg = m / Math.max(1, mEnd - bEnd);
+    const bassAvg = b / Math.max(1, bEnd);
+    const trebleAvg = t / Math.max(1, n - mEnd);
+    VOICE_STATE.speaking = true;
+    VOICE_STATE.level = Math.min(1, rms * 1.45 + midAvg * 0.55 + bassAvg * 0.35);
+    VOICE_STATE.bass = Math.min(1, bassAvg);
+    VOICE_STATE.mid = Math.min(1, midAvg);
+    VOICE_STATE.treble = Math.min(1, trebleAvg);
+    const spec = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) spec[i] = freq[Math.floor((i / 32) * n)] || 0;
+    VOICE_STATE.spectrum = spec;
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+
+  return {
+    stop() {
+      alive = false;
+      cancelAnimationFrame(raf);
+      try { analyser.disconnect(); } catch {}
+      VOICE_STATE.speaking = false;
+      VOICE_STATE.level = 0;
+      VOICE_STATE.bass = VOICE_STATE.mid = VOICE_STATE.treble = 0;
+    }
+  };
+}
+
+function curvaDistorcao(forca) {
+  const curva = new Float32Array(2048);
+  const k = Math.max(0, Math.min(100, Number(forca) || 0)) / 100;
+  for (let i = 0; i < 2048; i++) {
+    const x = i / 1024 - 1;
+    const suave = Math.tanh(x * (1 + k * 2));
+    curva[i] = x * (1 - k * 0.5) + suave * k * 0.5;
+  }
+  return curva;
+}
+
+function impulsoEco(contexto, segundos = 0.35) {
+  const tamanho = Math.max(1, Math.floor(contexto.sampleRate * segundos));
+  const buffer = contexto.createBuffer(2, tamanho, contexto.sampleRate);
+  for (let canal = 0; canal < 2; canal++) {
+    const dados = buffer.getChannelData(canal);
+    for (let i = 0; i < tamanho; i++) {
+      const ruido = Math.random() * 2 - 1;
+      const queda = Math.pow(1 - i / tamanho, 3);
+      dados[i] = ruido * queda;
+    }
+  }
+  return buffer;
+}
+
+function criarIRLegado(c, dur = 1.8) {
+  const rate = c.sampleRate, len = Math.max(1, Math.floor(rate * dur));
+  const buf = c.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.5);
+    }
+  }
+  return buf;
+}
+
+function carregarScriptSpellophone() {
+  return new Promise((resolve, reject) => {
+    if (typeof window.Spellophone !== 'undefined') return resolve(window.Spellophone);
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@spelling-creator/spellophone@0.2.1/dist/legacy/spellophone.iife.js';
+    s.async = true;
+    s.onload = () => window.Spellophone ? resolve(window.Spellophone) : reject(new Error('Spellophone ausente'));
+    s.onerror = () => reject(new Error('Falha ao carregar Spellophone'));
+    document.head.appendChild(s);
+  });
+}
+
+async function obterEspeak() {
+  if (espeakInst) return espeakInst;
+  if (espeakPromise) return espeakPromise;
+  espeakPromise = (async () => {
+    const SP = await carregarScriptSpellophone();
+    const espeak = await SP.createEspeak({ cdn: 'jsdelivr', languages: ['pt', 'en', 'es'] });
+    await espeak.loadVoice(idiomaVoz).catch(() => espeak.loadVoice('pt').catch(() => {}));
+    espeakInst = espeak;
+    return espeak;
+  })();
+  return espeakPromise;
+}
+
+function quebrarEmBlocos(texto, maxLen = 210) {
+  const limpo = limparParaVoz(texto);
+  if (!limpo) return [];
+  if (limpo.length <= maxLen) return [limpo];
+  const frases = limpo.split(/(?<=[.!?;:])\s+/);
+  const blocos = [];
+  let atual = '';
+  for (const f of frases) {
+    if ((atual + ' ' + f).trim().length <= maxLen) atual = (atual + ' ' + f).trim();
+    else {
+      if (atual) blocos.push(atual);
+      if (f.length <= maxLen) atual = f;
+      else {
+        let resto = f;
+        while (resto.length > maxLen) {
+          let corte = resto.lastIndexOf(' ', maxLen);
+          if (corte < 40) corte = maxLen;
+          blocos.push(resto.slice(0, corte).trim());
+          resto = resto.slice(corte).trim();
+        }
+        atual = resto;
+      }
+    }
+  }
+  if (atual) blocos.push(atual);
+  return blocos.filter(Boolean);
+}
+
+async function sintetizarBlocoLocal(textoBloco, presetKey = presetVoz) {
+  const preset = VOICE_PRESETS[presetKey] || VOICE_PRESETS.grandpa;
+  const cfg = preset.cfg;
+  const espeak = await obterEspeak();
+
+  const idioma = idiomaVoz || preset.idioma || 'pt-br';
+  try {
+    if (preset.variante) await espeak.loadVoice(`${idioma}+${preset.variante}`);
+    else await espeak.loadVoice(idioma);
+  } catch {
+    await espeak.loadVoice(idioma).catch(() => {});
+  }
+
+  espeak.setParameter('rate', Number(cfg.speed));
+  espeak.setParameter('pitch', 25);
+  espeak.setParameter('range', 50);
+  espeak.setParameter('volume', 120);
+
+  const resultado = espeak.synthesize(textoBloco);
+  const amostras = resultado.samples;
+  const taxa = resultado.sampleRate || espeak.sampleRate || 22050;
+
+  const pitch = Number(cfg.pitch);
+  const ecoQtd = Number(cfg.rev) / 100;
+  const delayQtd = Number(cfg.delay) / 100;
+  const subQtd = Number(cfg.sub) / 100;
+  const tremor = Number(cfg.trem) / 100;
+
+  const duracao = (amostras.length / taxa / pitch) + 1.1;
+  const total = Math.max(1, Math.ceil(44100 * duracao));
+  const offline = new OfflineAudioContext(2, total, 44100);
+
+  const bufferBase = offline.createBuffer(1, amostras.length, taxa);
+  const canal = bufferBase.getChannelData(0);
+  for (let i = 0; i < amostras.length; i++) canal[i] = amostras[i] / 32768;
+
+  const fonte = offline.createBufferSource();
+  fonte.buffer = bufferBase;
+  fonte.playbackRate.value = pitch;
+
+  const passaAltas = offline.createBiquadFilter();
+  passaAltas.type = 'highpass';
+  passaAltas.frequency.value = 80;
+
+  const peito = offline.createBiquadFilter();
+  peito.type = 'peaking';
+  peito.frequency.value = 300;
+  peito.Q.value = 0.8;
+  peito.gain.value = 4;
+
+  const saturacao = offline.createWaveShaper();
+  saturacao.curve = curvaDistorcao(Number(cfg.dist));
+  saturacao.oversample = '4x';
+
+  const clareza = offline.createBiquadFilter();
+  clareza.type = 'lowpass';
+  clareza.frequency.value = Number(cfg.lp);
+
+  const ganhoTremor = offline.createGain();
+  ganhoTremor.gain.value = 1 - tremor / 2;
+
+  const oscilador = offline.createOscillator();
+  oscilador.frequency.value = 8;
+  const ganhoOscilador = offline.createGain();
+  ganhoOscilador.gain.value = tremor / 2;
+  oscilador.connect(ganhoOscilador);
+  ganhoOscilador.connect(ganhoTremor.gain);
+  oscilador.start();
+
+  const transformada = offline.createGain();
+  fonte.connect(passaAltas);
+  passaAltas.connect(peito);
+  peito.connect(saturacao);
+  saturacao.connect(clareza);
+  clareza.connect(ganhoTremor);
+  ganhoTremor.connect(transformada);
+
+  if (subQtd > 0) {
+    const fonteSub = offline.createBufferSource();
+    fonteSub.buffer = bufferBase;
+    fonteSub.playbackRate.value = pitch * 0.5;
+    const filtroSub = offline.createBiquadFilter();
+    filtroSub.type = 'lowpass';
+    filtroSub.frequency.value = 260;
+    const ganhoSub = offline.createGain();
+    ganhoSub.gain.value = subQtd * 0.7;
+    fonteSub.connect(filtroSub);
+    filtroSub.connect(ganhoSub);
+    ganhoSub.connect(transformada);
+    fonteSub.start();
+  }
+
+  const volume = offline.createGain();
+  volume.gain.value = Number(cfg.vol) / 100;
+
+  const compressor = offline.createDynamicsCompressor();
+  compressor.threshold.value = -18;
+  compressor.ratio.value = 6;
+
+  volume.connect(compressor);
+  compressor.connect(offline.destination);
+
+  const direto = offline.createGain();
+  direto.gain.value = 0.95;
+  transformada.connect(direto);
+  direto.connect(volume);
+
+  if (ecoQtd > 0) {
+    const convolver = offline.createConvolver();
+    convolver.buffer = impulsoEco(offline, 0.35);
+    const filtroEco = offline.createBiquadFilter();
+    filtroEco.type = 'highpass';
+    filtroEco.frequency.value = 300;
+    const ganhoEco = offline.createGain();
+    ganhoEco.gain.value = ecoQtd * 0.35;
+    transformada.connect(convolver);
+    convolver.connect(filtroEco);
+    filtroEco.connect(ganhoEco);
+    ganhoEco.connect(volume);
+  }
+
+  if (delayQtd > 0) {
+    const delay = offline.createDelay(1);
+    delay.delayTime.value = 0.24;
+    const feedback = offline.createGain();
+    feedback.gain.value = 0.3;
+    const filtroDelay = offline.createBiquadFilter();
+    filtroDelay.type = 'lowpass';
+    filtroDelay.frequency.value = 2500;
+    const ganhoDelay = offline.createGain();
+    ganhoDelay.gain.value = delayQtd * 0.5;
+    transformada.connect(delay);
+    delay.connect(filtroDelay);
+    filtroDelay.connect(feedback);
+    feedback.connect(delay);
+    filtroDelay.connect(ganhoDelay);
+    ganhoDelay.connect(volume);
+  }
+
+  fonte.start();
+  return await offline.startRendering();
+}
+
+async function falarTextoLocal(texto) {
+  const blocos = quebrarEmBlocos(texto, 210);
+  if (!blocos.length) return false;
+  pararAudio();
+  const seq = ++speechSeq;
+  const ctx = getAudioCtx();
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch {} }
+
+  try {
+    for (let i = 0; i < blocos.length; i++) {
+      if (seq !== speechSeq) return false;
+      const renderizado = await sintetizarBlocoLocal(blocos[i], presetVoz);
+      if (seq !== speechSeq) return false;
+      ultimoBufferAudio = renderizado;
+
+      await new Promise((resolve) => {
+        if (seq !== speechSeq) return resolve();
+        const source = ctx.createBufferSource();
+        source.buffer = renderizado;
+        const { stop: stopAnalyser } = conectarAnalyser(source, ctx);
+        activeTagFalando(true);
+        playbackAtivo = {
+          source,
+          stop() { stopAnalyser(); try { source.stop(); } catch {} resolve(); }
+        };
+        source.onended = () => {
+          stopAnalyser();
+          if (playbackAtivo && playbackAtivo.source === source) playbackAtivo = null;
+          resolve();
+        };
+        source.start();
+      });
+    }
+    activeTagFalando(false);
+    return true;
+  } catch (err) {
+    console.error('[voz local]', err);
+    activeTagFalando(false);
+    try {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto.slice(0, 500));
+        u.lang = idiomaVoz;
+        u.pitch = 0.8;
+        u.rate = 0.95;
+        speechSynthesis.speak(u);
+      }
+    } catch {}
+    return false;
+  }
+}
+
+async function tocarAudioUrl(audioUrl) {
+  pararAudio();
+  const ctx = getAudioCtx();
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch {} }
+
+  let audioBuf;
+  try {
+    const res = await fetch(audioUrl);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const ab = await res.arrayBuffer();
+    audioBuf = await new Promise((resolve, reject) => {
+      let settled = false;
+      const ok = b => { if (!settled) { settled = true; resolve(b); } };
+      const fail = e => { if (!settled) { settled = true; reject(e); } };
+      try {
+        const maybe = ctx.decodeAudioData(ab, ok, fail);
+        if (maybe?.then) maybe.then(ok, fail);
+      } catch (e) { fail(e); }
+    });
+  } catch (err) {
+    console.warn('[audioUrl] fallback local:', err.message);
+    return false;
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = audioBuf;
+  src.playbackRate.value = 0.9;
+
+  const shelf = ctx.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 130; shelf.gain.value = 9;
+  const seco = ctx.createGain(); seco.gain.value = 0.75;
+  const delay = ctx.createDelay(0.1); delay.delayTime.value = 0.014; const eco = ctx.createGain(); eco.gain.value = 0.18;
+  const conv = ctx.createConvolver(); conv.normalize = true; conv.buffer = criarIRLegado(ctx, 1.8);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+  const umido = ctx.createGain(); umido.gain.value = 0.25;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 10; comp.attack.value = 0.003; comp.release.value = 0.2;
+  const soma = ctx.createGain(); soma.gain.value = 0.95;
+
+  src.connect(shelf); shelf.connect(seco); seco.connect(soma);
+  shelf.connect(delay); delay.connect(eco); eco.connect(soma);
+  shelf.connect(conv); conv.connect(lp); lp.connect(umido); umido.connect(soma);
+  soma.connect(comp);
+  const { stop: stopAnalyser } = conectarAnalyser(comp, ctx);
+  activeTagFalando(true);
+
+  return new Promise((resolve) => {
+    src.onended = () => {
+      stopAnalyser();
+      activeTagFalando(false);
+      playbackAtivo = null;
+      resolve(true);
+    };
+    playbackAtivo = {
+      source: src,
+      stop() { stopAnalyser(); activeTagFalando(false); try { src.stop(); } catch {} resolve(false); }
+    };
+    src.start();
+  });
+}
+
+function bufferParaWav(buffer) {
+  const canais = Math.min(2, buffer.numberOfChannels);
+  const total = buffer.length * canais;
+  const arquivo = new ArrayBuffer(44 + total * 2);
+  const visao = new DataView(arquivo);
+  const escrever = (off, txt) => { for (let i = 0; i < txt.length; i++) visao.setUint8(off + i, txt.charCodeAt(i)); };
+  escrever(0, 'RIFF'); visao.setUint32(4, 36 + total * 2, true);
+  escrever(8, 'WAVEfmt '); visao.setUint32(16, 16, true); visao.setUint16(20, 1, true);
+  visao.setUint16(22, canais, true); visao.setUint32(24, 44100, true);
+  visao.setUint32(28, 88200, true); visao.setUint16(32, canais * 2, true); visao.setUint16(34, 16, true);
+  escrever(36, 'data'); visao.setUint32(40, total * 2, true);
+  const dadosCanais = [];
+  for (let c = 0; c < canais; c++) dadosCanais.push(buffer.getChannelData(c));
+  let pos = 44;
+  for (let i = 0; i < buffer.length; i++) {
+    for (let c = 0; c < canais; c++) {
+      let v = dadosCanais[c][i];
+      if (v > 1) v = 1; if (v < -1) v = -1;
+      visao.setInt16(pos, v * 32767, true);
+      pos += 2;
+    }
+  }
+  return new Blob([arquivo], { type: 'audio/wav' });
+}
+
+function baixarWav() {
+  if (!ultimoBufferAudio) { toast('Nenhum áudio gerado ainda'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(bufferParaWav(ultimoBufferAudio));
+  a.download = 'rubi-voz.wav';
+  a.click();
+}
+
+async function falarResposta(audioUrl, textoFallback) {
+  if (audioUrl) {
+    const ok = await tocarAudioUrl(audioUrl);
+    if (ok) return;
+  }
+  const limpo = limparParaVoz(textoFallback);
+  if (limpo) await falarTextoLocal(limpo);
+}
+
+// ============================================================================
+// 3. CANVAS 3D DE PARTÍCULAS DO ROSTO (Rubi Vidro Warp) + GLB
+// ============================================================================
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv = $('#bg'), cx = cv.getContext('2d');
+const gs = (x, y, a, b) => Math.exp(-((x / a) ** 2) - ((y / b) ** 2));
+const rnd = Math.random;
+const vet = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cruz = (a, b) => {
+  const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const m = Math.hypot(...n) || 1;
+  return n.map(v => v / m);
+};
+
+let Pts = [], Fios = [], Po = [];
+const PY = [1.25,1.15,.95,.7,.45,.3,.19,.08,-.04,-.16,-.25,-.32,-.42,-.5,-.58,-.66,-.76,-.9,-1.02,-1.1,-1.15];
+const PF = [.05,.46,.73,.86,.9,.98,.87,.89,1,1.14,1.24,.98,.92,1.02,.9,.98,.82,.98,.9,.62,.2];
+const PB = [.05,.45,.72,.84,.88,.88,.84,.83,.84,.86,.86,.87,.87,.87,.86,.86,.82,.84,.78,.54,.18];
+const PW = [.08,.43,.67,.78,.81,.8,.79,.79,.8,.8,.78,.76,.73,.7,.67,.63,.57,.46,.34,.22,.08];
+const PT = [-.1,-.5,-.84,-1.02,-1.08,-1.07,-1.03,-.98,-.9,-.8,-.7,-.58,-.45,-.3,-.16,-.06,.04,.18,.24,.2,.1];
+
+const lin = (P, y) => {
+  let k = 1;
+  while (k < PY.length - 1 && PY[k] > y) k++;
+  const f = Math.max(0, Math.min(1, (PY[k - 1] - y) / (PY[k - 1] - PY[k])));
+  return P[k - 1] + (P[k] - P[k - 1]) * f;
+};
+
+function pele(y, ph) {
+  const sp = Math.sin(ph), c = Math.cos(ph);
+  let x = lin(PW, y) * Math.sign(sp) * Math.abs(sp) ** .85, z;
+  const u = Math.abs(x);
+  if (c >= 0) {
+    const b = lin(PB, y);
+    const nw = y > .15 ? .3 : y > -.3 ? .075 + Math.max(0, -y) * .2 : y > -.8 ? .19 : .25;
+    z = b * c ** .55 + (lin(PF, y) - b) * gs(x, 0, nw, 1)
+      + (-.24 * gs(u - .31, y - .08, .15, .1)
+      + .11 * gs(u - .3, y - .08, .1, .055)
+      + .05 * gs(u - .3, y - .135, .11, .02)
+      + .1 * gs(u - .29, y - .28, .23, .06)
+      + .12 * gs(u - .09, y + .26, .045, .045)
+      + .07 * gs(u - .45, y + .12, .17, .11)
+      - .08 * gs(u - .42, y + .5, .14, .17)) * Math.min(1, c * 3);
+  } else {
+    z = lin(PT, y) * Math.abs(c) ** .8;
+  }
+  x += Math.sign(x) * .1 * gs(z + .08, y + .04, .11, .2) * Math.abs(sp) ** 6;
+  return [x, y, z];
+}
+
+function tom(x, y, z) {
+  if (z < .3) return .7;
+  const u = Math.abs(x);
+  return Math.max(.1,
+    .75 - .6 * gs(u - .3, y - .08, .16, .09)
+    + .3 * gs(u - .3, y - .075, .09, .035)
+    - .35 * gs(u - .3, y - .078, .035, .03)
+    + 1.1 * gs(u - .3, y - .27, .19, .035)
+    + .4 * gs(x, y + .05, .04, .2)
+    + .4 * gs(x, y + .23, .07, .06)
+    - .45 * gs(u - .07, y + .32, .05, .03)
+    + 1 * gs(x, y + .52, .17, .035)
+    - .7 * gs(x, y + .585, .22, .022)
+    + 1 * gs(x, y + .66, .15, .035));
+}
+
+function construirRostoBase() {
+  const Malha = [], feitos = [];
+  Pts = []; Fios = []; Po = [];
+  for (let n = 0; n < 26000 && feitos.length < 2600; n++) {
+    const y = -1.14 + rnd() * 2.37, ph = (rnd() * 2 - 1) * Math.PI;
+    const v = pele(y, ph), [x, , z] = v;
+    if (z < -.2 && rnd() < .75) continue;
+    const d = z > .35 && y < .4 && y > -.8 && Math.abs(x) < .52 ? .042 : .066;
+    const perto = [];
+    let livre = true;
+    for (const o of feitos) {
+      const dx = o[0] - x, dy = o[1] - v[1], dz = o[2] - z, q = dx * dx + dy * dy + dz * dz;
+      if (q < d * d) { livre = false; break; }
+      if (q < .014 && perto.length < 2) perto.push(o);
+    }
+    if (!livre) continue;
+    const q = [...v, ...cruz(vet(pele(y - .008, ph), v), vet(pele(y, ph + .008), v)), tom(x, v[1], z)];
+    feitos.push(q); Pts.push(q);
+    for (const o of perto) Malha.push([o, q]);
+  }
+  for (let k = 0; k < 420; k++) {
+    const a = rnd() * 6.283, h = rnd(), r = .4 + .3 * h ** 3;
+    Pts.push([r * Math.sin(a), -.75 - h, r * Math.cos(a) * .9 - .28, Math.sin(a), 0, Math.cos(a), .8 * (1 - h)]);
+  }
+  Fios = Malha;
+  Po = Array.from({ length: 450 }, () => {
+    let v;
+    for (let k = 0; k < 9; k++) { v = Pts[rnd() * Pts.length | 0]; if (v[0] < -.35) break; }
+    return [v, rnd(), rnd() - .5];
+  });
+}
+
+function ligarGLB() {
+  Fios = [];
+  for (let n = 0; n < 650; n++) {
+    const a = Pts[rnd() * Pts.length | 0];
+    const b = Pts.find(q => {
+      const d = Math.hypot(...vet(q, a));
+      return d > .07 && d < .16 && rnd() < .3;
+    });
+    if (b) Fios.push([a, b]);
+  }
+}
+
+function lerGLB(buf) {
+  const d = new DataView(buf);
+  const n = d.getUint32(12, true);
+  const J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
+  const ini = 28 + n;
+  const acc = i => {
+    const a = J.accessors[i], v = J.bufferViews[a.bufferView];
+    const c = a.type === 'VEC3' ? 3 : 1;
+    const t = { 5126: ['getFloat32', 4], 5125: ['getUint32', 4], 5123: ['getUint16', 2], 5121: ['getUint8', 1] }[a.componentType];
+    const passo = v.byteStride || c * t[1];
+    const o = ini + (v.byteOffset || 0) + (a.byteOffset || 0);
+    return Array.from({ length: a.count }, (_, k) => Array.from({ length: c }, (_, m) => d[t[0]](o + k * passo + m * t[1], true)));
+  };
+  const tri = [];
+  let soma = 0;
+  for (const m of J.meshes) {
+    for (const pr of m.primitives) {
+      const P = acc(pr.attributes.POSITION);
+      const I = pr.indices != null ? acc(pr.indices).map(v => v[0]) : P.map((_, k) => k);
+      for (let k = 0; k + 2 < I.length; k += 3) {
+        const a = P[I[k]], b = P[I[k + 1]], c = P[I[k + 2]];
+        const u = vet(b, a), w = vet(c, a);
+        const area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+        soma += area;
+        tri.push([a, u, w, soma]);
+      }
+    }
+  }
+  const L = [];
+  for (let k = 0; k < 11000; k++) {
+    const r = rnd() * soma;
+    let lo = 0, hi = tri.length - 1;
+    while (lo < hi) { const md = (lo + hi) >> 1; tri[md][3] < r ? lo = md + 1 : hi = md; }
+    const [a, u, w] = tri[lo];
+    let p = rnd(), q = rnd();
+    if (p + q > 1) { p = 1 - p; q = 1 - q; }
+    L.push([0, 1, 2].map(e => a[e] + u[e] * p + w[e] * q).concat(cruz(u, w), 1));
+  }
+  const lim = [0, 1, 2].map(e => L.reduce((m, v) => [Math.min(m[0], v[e]), Math.max(m[1], v[e])], [1e9, -1e9]));
+  const esc = 2.7 / (lim[1][1] - lim[1][0]);
+  for (const v of L) for (let e = 0; e < 3; e++) v[e] = (v[e] - (lim[e][0] + lim[e][1]) / 2) * esc;
+  Pts = L;
+  ligarGLB();
+  Po = Array.from({ length: 450 }, () => {
+    let v;
+    for (let k = 0; k < 9; k++) { v = Pts[rnd() * Pts.length | 0]; if (v[0] < -.35) break; }
+    return [v, rnd(), rnd() - .5];
+  });
+}
+
+const COD = [
+  'const agente = await',
+  '{ model: "hybridmind" }',
+  'if (context) return',
+  'response.generate()',
+  'latency: 0.42s',
+  'function think() {',
+  '  process(task)',
+  'export { executor }',
+  'return result;'
+];
+
+let w0 = -9, giro = 0, ult = 0;
+addEventListener('pointermove', e => giro = (e.clientX / innerWidth - .5) * .8);
+
+function onda() { w0 = performance.now() / 1000; }
+
+function desenha(ms) {
+  requestAnimationFrame(desenha);
+  if (ms - ult < 32) return;
+  ult = ms;
+
+  const w = innerWidth, h = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  const t = calmo ? 1 : ms / 1000;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) {
+    cv.width = Math.round(w * d);
+    cv.height = Math.round(h * d);
+  }
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  cx.clearRect(0, 0, w, h);
+
+  const falando = VOICE_STATE.speaking;
+  const ocupado = document.body.classList.contains('ocupado');
+  if (!calmo && t - w0 > (ocupado || falando ? .9 : 4)) w0 = t;
+
+  const a = Math.sin(t * .5) * .22 + .55 + giro;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const S = Math.min(w * .3, h * .115);
+  const cy = h * .29;
+  const age = t - w0;
+
+  cx.font = '8px ui-monospace,monospace';
+  cx.fillStyle = '#ffb8c066';
+  COD.forEach((l, i) => cx.fillText(l.slice(0, Math.max(0, ((t * 14 + i * 9) % 60) | 0)), 8, cy - S + i * 17));
+
+  const proj = (x, y, z) => {
+    if (age < 1.8) {
+      const q = y - (1.4 - age * 1.9);
+      const k = Math.exp(-q * q * 22) * (1 - age / 1.8);
+      x = x * (1 + .7 * k) + Math.sin(y * 26 + t * 30) * .45 * k;
+    }
+    const X = x * ca + z * sa, Z = z * ca - x * sa;
+    const p = 4.5 / (4.5 - Z);
+    return [w / 2 + X * p * S, cy - y * p * S, p];
+  };
+
+  const B = Array.from({ length: 8 }, () => new Path2D());
+
+  for (let i = 0; i < Pts.length; i++) {
+    const [x, y, z, nx, ny, nz, al] = Pts[i];
+    const Z = nz * ca - nx * sa;
+    if (Z < -.05 && (x > -.2 || i % 4)) continue;
+    const X = nx * ca + nz * sa;
+    const dif = Math.max(0, .48 * X + .4 * ny + .78 * Z);
+    const boost = falando ? VOICE_STATE.level * .35 * Math.abs(Math.sin(t * 18 + i * .05)) : 0;
+    const I = Z < -.05 ? .08 : (dif ** 1.6 * .75 + (1 - Math.abs(Z)) ** 3 * .55 + .07 + boost) * al;
+    const q = proj(x, y, z);
+    const r = (1 + Math.min(1, I) * .9) * q[2];
+    B[Math.max(0, Math.min(7, I * 8 | 0))].rect(q[0], q[1], r, r);
+  }
+
+  cx.strokeStyle = '#ff8a962a';
+  cx.lineWidth = .5;
+  cx.beginPath();
+  for (const [m, n] of Fios) {
+    const u = proj(m[0], m[1], m[2]), v = proj(n[0], n[1], n[2]);
+    cx.moveTo(u[0], u[1]);
+    cx.lineTo(v[0], v[1]);
+  }
+  cx.stroke();
+
+  B.forEach((b, i) => {
+    cx.fillStyle = `rgba(255,${30 + i * 32},${55 + i * 28},${.22 + i * .11})`;
+    cx.fill(b);
+  });
+
+  for (const [v, s, r] of Po) {
+    const vida = (t * .09 + s) % 1;
+    const q = proj(v[0] - vida * 1.2, v[1] + vida * r * .8, v[2] - vida * .7);
+    cx.fillStyle = `rgba(255,150,165,${(1 - vida) * .8})`;
+    cx.fillRect(q[0], q[1], .8 + s * 1.6, .8 + s * 1.6);
+  }
+
+  // Forma de onda à direita: reage ao áudio real quando a IA fala
+  cx.strokeStyle = '#ff7a8a99';
+  cx.beginPath();
+  for (let k = 0; k < 50; k++) {
+    const x = w - 105 + k * 2;
+    const y = cy + S * .75;
+    const spec = VOICE_STATE.spectrum?.[k % 32] ? VOICE_STATE.spectrum[k % 32] / 255 : 0;
+    const base = Math.abs(Math.sin(k * 1.7 + t * 6) * Math.sin(k * .21)) * 14 + 1;
+    const m = base + (falando ? spec * 22 : 0);
+    cx.moveTo(x, y - m);
+    cx.lineTo(x, y + m);
+  }
+  cx.stroke();
+}
+
+// ============================================================================
+// 4. CONVERSA E RENDERIZAÇÃO
+// ============================================================================
+function copiar(t, b) {
+  navigator.clipboard?.writeText(t).then(
+    () => { b.textContent = 'Copiado'; },
+    () => { b.textContent = 'Selecione e copie'; }
+  );
+}
+
+function textoNode(div, s) {
+  div.textContent = '';
+  String(s || '').split('```').forEach((p, i) => {
+    if (i % 2) {
+      const pre = el('pre', '', p.trim());
+      const b = btn('Copiar código', () => copiar(p.trim(), b));
+      div.append(pre, b);
+    } else {
+      div.append(p);
+    }
+  });
+}
+
+function renderLista() {
+  const f = $('#busca').value.toLowerCase();
+  const L = $('#lista');
+  L.textContent = '';
+  cs.filter(c => (c.t || '').toLowerCase().includes(f)).forEach(c => {
+    const d = el('div', 'c' + (c.id === id ? ' on' : ''));
+    const a = btn(c.t || 'Conversa', () => {
+      pararTudo();
+      id = c.id;
+      document.body.classList.remove('aberto');
+      renderTudo();
+      impacto();
+    });
+    a.ondblclick = () => {
+      const i = el('input');
+      i.value = c.t || '';
+      i.setAttribute('aria-label', 'Novo nome');
+      a.replaceWith(i);
+      i.focus();
+      i.onblur = () => { c.t = i.value.trim() || c.t; salvar(); renderLista(); };
+      i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
+    };
+    d.append(a, btn('×', () => {
+      pararTudo();
+      cs = cs.filter(x => x !== c);
+      if (id === c.id) id = null;
+      salvar();
+      renderTudo();
+    }, 'Excluir conversa'));
+    L.append(d);
+  });
+}
+
+function renderTudo() {
+  renderLista();
+  const box = $('#msgs');
+  const c = atual();
+  const col = el('div', 'col');
+  box.textContent = '';
+  box.append(col);
+  document.body.classList.toggle('conversa', !!c);
+
+  if (!c) {
+    const v = el('div', 'vazio g');
+    const h = el('h1', '', 'Pergunta qualquer coisa.');
+    h.append(el('span', '', 'Eu penso, respondo e falo.'));
+    v.append(h);
+    [
+      'O que você pode fazer?',
+      'Me dá ideias',
+      'Crie um jogo 3D de mundo aberto com carros',
+      'Gere um resumo executivo em PDF',
+      '¿Qué puedes hacer?'
+    ].forEach(s => v.append(btn(s, () => enviar(s))));
+    col.append(v);
+    return;
+  }
+
+  c.m.forEach((m, i) => {
+    const d = el('div', 'm ' + (m.u ? 'u' : ''));
+    const t = el('div', 't');
+    const ac = el('div', 'ac');
+    textoNode(t, m.x);
+
+    const cp = btn('Copiar', () => copiar(m.x, cp));
+    ac.append(cp);
+
+    if (m.u) {
+      ac.append(btn('Editar', () => {
+        pararTudo();
+        $('#in').value = m.x;
+        c.m.splice(i);
+        salvar();
+        renderTudo();
+        $('#in').focus();
+      }));
+    } else {
+      ac.append(btn('Ouvir', () => falarResposta(null, m.x)));
+      ac.append(btn('WAV', () => baixarWav()));
+      ac.append(btn('PDF', () => gerarPDFDeTexto(m.x)));
+
+      ['Gostei', 'Não gostei'].forEach(k => {
+        const b = btn(k, () => {
+          m.v = m.v === k ? '' : k;
+          salvar();
+          renderTudo();
+        }, k);
+        if (m.v === k) b.style.background = '#c41230';
+        ac.append(b);
+      });
+
+      ac.append(btn('Refazer', () => {
+        pararTudo();
+        c.m.splice(i);
+        renderTudo();
+        responder(c);
+      }));
+    }
+
+    d.append(t, ac);
+    if (i < c.m.length - 1) d.style.animation = 'none';
+    col.append(d);
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+function activeTagFalando(on) {
+  document.body.classList.toggle('ocupado', !!on || !!timer || !!abortCtrl);
+  const b = $('#ilha b');
+  if (on) b.textContent = 'Falando';
+  else if (timer || abortCtrl) b.textContent = 'Pensando';
+  else b.textContent = '';
+}
+
+function pararTudo() {
+  if (abortCtrl) { try { abortCtrl.abort(); } catch {} abortCtrl = null; }
+  if (timer) { clearInterval(timer); timer = null; }
+  pararAudio();
+  document.body.classList.remove('ocupado');
+  $('#env').textContent = '↑';
+  salvar();
+}
+
+// ============================================================================
+// 5. STREAMING REAL (HybridMind) + JOGO 3D + PDF
+// ============================================================================
+function enviar(q) {
+  if (abortCtrl || timer) return;
+  q = q.trim();
+  if (!q && !arqs.length && !anexosBackend.length) return;
+
+  if (arqs.length) q += (q ? '\n' : '') + 'Anexo: ' + arqs.join(', ');
+
+  let c = atual();
+  if (!c) {
+    c = { id: Date.now(), t: q.slice(0, 32) || 'Nova conversa', m: [] };
+    cs.unshift(c);
+    id = c.id;
+  }
+
+  const filesParaEnviar = [...anexosBackend];
+  anexosBackend = [];
+  arqs = [];
+  $('#anx').textContent = '';
+
+  c.m.push({ u: 1, x: q });
+  $('#in').value = '';
+  $('#in').style.height = 'auto';
+
+  const isGame = /(gerar|criar).*jogo\s*3d|jogo\s*3d.*mundo\s*aberto/i.test(q);
+  if (isGame) {
+    enviarJogo(c, q, filesParaEnviar);
+  } else {
+    responder(c, filesParaEnviar);
+  }
+  renderLista();
+  impacto();
+}
+
+async function responder(c, files = []) {
+  const m = { x: '' };
+  c.m.push(m);
+  renderTudo();
+
+  const tNode = $('#msgs .col').lastChild.querySelector('.t');
+  tNode.classList.add('pensa');
+  document.body.classList.add('ocupado');
+  $('#ilha b').textContent = 'Pensando';
+  $('#env').textContent = '■';
+
+  abortCtrl = new AbortController();
+  let fullText = '';
+  let audioUrl = null;
+
+  try {
+    const payloadMessages = c.m
+      .filter(x => x.x && !(x === m))
+      .map(x => ({ role: x.u ? 'user' : 'assistant', content: x.x }));
+
+    const res = await fetch('/api/chat-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: payloadMessages,
+        files,
+        voice: true,
+        mode: modoAtual,
+      }),
+      signal: abortCtrl.signal,
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const p = JSON.parse(line.slice(6));
+
+        if (p.type === 'delta') {
+          fullText += p.text;
+          m.x = sanitizeReply(fullText);
+          textoNode(tNode, m.x);
+          tNode.classList.remove('pensa');
+          $('#ilha b').textContent = 'Respondendo';
+          $('#msgs').scrollTop = 1e9;
+        }
+
+        if (p.type === 'done') {
+          fullText = p.message || fullText;
+          m.x = sanitizeReply(fullText);
+          audioUrl = p.audioUrl || null;
+          textoNode(tNode, m.x);
+        }
+
+        if (p.type === 'error') throw new Error(p.message);
+      }
+    }
+
+    abortCtrl = null;
+    $('#env').textContent = '↑';
+    document.body.classList.remove('ocupado');
+    ultimaResp = m.x;
+    salvar();
+    renderTudo();
+
+    if (!audioUrl) {
+      try {
+        const ttsRes = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texto: m.x.replace(/\s+/g, ' ').slice(0, 280) }),
+        });
+        if (ttsRes.ok) {
+          const ttsData = await ttsRes.json();
+          if (ttsData.audioUrl) audioUrl = ttsData.audioUrl;
+        }
+      } catch {}
+    }
+
+    await falarResposta(audioUrl, m.x);
+
+    if (/pdf|resumo executivo/i.test(m.x) && /pdf|resumo executivo/i.test(payloadMessages.at(-1)?.content || '')) {
+      await gerarPDFDeTexto(m.x);
+    }
+  } catch (err) {
+    abortCtrl = null;
+    $('#env').textContent = '↑';
+    document.body.classList.remove('ocupado');
+    if (err.name === 'AbortError') {
+      m.x = (m.x || 'Resposta interrompida.');
+      textoNode(tNode, m.x);
+      salvar();
+      renderTudo();
+    } else {
+      m.x = 'Não consegui responder agora. Tente novamente em instantes.';
+      textoNode(tNode, m.x);
+      tNode.classList.remove('pensa');
+      salvar();
+      renderTudo();
+    }
+  }
+}
+
+async function gerarPDFDeTexto(texto) {
+  try {
+    const res = await fetch('/api/report-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titulo: 'Resumo Executivo - Axygin HybridMind',
+        subtitulo: new Date().toLocaleString('pt-BR'),
+        conteudo: texto,
+      }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error('Falha PDF');
+    const a = document.createElement('a');
+    a.href = data.pdfDataUrl;
+    a.download = 'resumo-executivo-hybridmind.pdf';
+    a.click();
+    toast('PDF gerado e baixado');
+  } catch {
+    toast('Não foi possível gerar o PDF agora');
+  }
+}
+
+async function enviarJogo(c, pedido, files = []) {
+  const m = { x: 'Montando mundo 3D...' };
+  c.m.push(m);
+  renderTudo();
+
+  const tNode = $('#msgs .col').lastChild.querySelector('.t');
+  document.body.classList.add('ocupado');
+  $('#ilha b').textContent = 'Construindo 3D';
+  $('#env').textContent = '■';
+
+  abortCtrl = new AbortController();
+  let result = null;
+
+  try {
+    const res = await fetch('/api/gerar-jogo-stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pedido, files }),
+      signal: abortCtrl.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const p = JSON.parse(line.slice(6));
+        if (p.type === 'progress') {
+          m.x = `Gerando jogo 3D: ${p.stage} (${p.pct}%)`;
+          textoNode(tNode, m.x);
+        }
+        if (p.type === 'result') result = p;
+        if (p.type === 'error') throw new Error(p.message);
+      }
+    }
+
+    abortCtrl = null;
+    $('#env').textContent = '↑';
+    document.body.classList.remove('ocupado');
+
+    if (!result) throw new Error('Sem resultado');
+    m.x = `Jogo 3D pronto em ${(result.meta.totalMs / 1000).toFixed(1)}s.`;
+    salvar();
+    renderTudo();
+    abrirJogo(result.final);
+
+    const tts = result.audio?.tts?.welcome;
+    await falarResposta(tts, 'Mundo 3D pronto para jogar.');
+  } catch (err) {
+    abortCtrl = null;
+    $('#env').textContent = '↑';
+    document.body.classList.remove('ocupado');
+    if (err.name === 'AbortError') {
+      m.x = 'Geração de jogo interrompida.';
+    } else {
+      m.x = 'Não consegui gerar o jogo 3D agora. Tente novamente.';
+    }
+    salvar();
+    renderTudo();
+  }
+}
+
+let ultimoHTMLJogo = '';
+function abrirJogo(html) {
+  ultimoHTMLJogo = html;
+  $('#sandbox').srcdoc = html;
+  $('#gameOverlay').classList.add('open');
+}
+$('#btnBackGame').onclick = () => $('#gameOverlay').classList.remove('open');
+$('#btnFullGame').onclick = () => $('#sandbox').requestFullscreen?.().catch(() => {});
+$('#btnDownGame').onclick = () => {
+  if (!ultimoHTMLJogo) return;
+  const blob = new Blob([ultimoHTMLJogo], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'axygin-game.html';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+// ============================================================================
+// 6. EVENTOS DE INTERFACE E ANEXOS
+// ============================================================================
+$('#env').onclick = () => {
+  if (abortCtrl || timer) {
+    pararTudo();
+    renderTudo();
+  } else {
+    enviar($('#in').value);
+  }
+};
+
+$('#in').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    enviar(e.target.value);
+  }
+};
+
+$('#in').oninput = e => {
+  const a = e.target;
+  a.style.height = 'auto';
+  a.style.height = a.scrollHeight + 'px';
+};
+
+$('#mais').onclick = () => $('#arq').click();
+
+$('#arq').onchange = async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+
+  for (const file of files) {
+    if (/\.glb$/i.test(file.name)) {
+      try {
+        const buf = await file.arrayBuffer();
+        lerGLB(buf);
+        $('#anx').textContent = 'Modelo 3D carregado no rosto';
+        id = null;
+        renderTudo();
+      } catch {
+        $('#anx').textContent = 'Não consegui ler esse GLB (arquivo comprimido não funciona)';
+      }
+      continue;
+    }
+
+    arqs.push(file.name);
+
+    if (file.type.startsWith('image/')) {
+      const dataUrl = await readAsDataURL(file);
+      anexosBackend.push({ name: file.name, kind: 'image', type: file.type, dataUrl });
+    } else if (file.type.startsWith('audio/')) {
+      const dataUrl = await readAsDataURL(file);
+      anexosBackend.push({ name: file.name, kind: 'audio', type: file.type, dataUrl });
+    } else if (file.type.startsWith('text/') || /\.(txt|md|json|js|mjs|ts|html|css|csv|xml|yml|yaml|py|java|c|cpp|log)$/i.test(file.name)) {
+      const content = await file.text();
+      anexosBackend.push({ name: file.name, kind: 'text', type: file.type, content: content.slice(0, 24000) });
+    } else {
+      anexosBackend.push({ name: file.name, kind: 'meta', type: file.type, size: file.size });
+    }
+  }
+
+  $('#anx').textContent = arqs.join(', ');
+};
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+$('#novo').onclick = () => {
+  pararTudo();
+  id = null;
+  document.body.classList.remove('aberto');
+  renderTudo();
+  impacto();
+};
+
+$('#busca').oninput = renderLista;
+$('#menu').onclick = () => document.body.classList.toggle('aberto');
+
+document.querySelectorAll('.p button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.p [data-g=' + b.dataset.g + ']').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.lang) idiomaVoz = b.dataset.lang;
+    if (b.dataset.mode) modoAtual = b.dataset.mode;
+  };
+});
+
+let px = innerWidth / 2, py = innerHeight / 2;
+addEventListener('pointerdown', e => {
+  px = e.clientX;
+  py = e.clientY;
+  if (calmo) return;
+  const a = el('div', 'anel');
+  a.style.left = e.clientX + 'px';
+  a.style.top = e.clientY + 'px';
+  document.body.append(a);
+  setTimeout(() => a.remove(), 750);
+}, true);
+
+function impacto() {
+  if (calmo) return;
+  const m = $('main');
+  const r = m.getBoundingClientRect();
+  m.style.transformOrigin = (px - r.left) + 'px ' + (py - r.top) + 'px';
+  m.animate([
+    { transform: 'scale(.3) translateY(160px) skewX(-18deg)', opacity: 0, filter: 'blur(18px)' },
+    { transform: 'none', opacity: 1, filter: 'blur(0)' }
+  ], { duration: 800, easing: 'cubic-bezier(.2,1.65,.3,1)' });
+  onda();
+}
+
+// ============================================================================
+// 7. BOOT
+// ============================================================================
+construirRostoBase();
+requestAnimationFrame(desenha);
+renderTudo();
+</script>
+</body>
+</html>
